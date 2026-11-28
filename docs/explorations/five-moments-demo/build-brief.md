@@ -6,7 +6,7 @@ This is the spec to build from. It gathers the five flow maps, [`decisions.md`](
 
 - **Where it disagrees with the maps,** this brief wins, and the reason is given in place.
 - **The state inventory still holds** for every state's accessibility detail. This brief points to it rather than repeating it.
-- **[confirm]** marks a string or a detail written here that the owner hasn't seen yet. Each one is listed again in §7.
+- **Every string and detail is approved** (owner, 2026-11-28). The one item still marked **[check]** is a measurement to take in the built page, listed again in §7.
 
 ## 1. Overview
 
@@ -55,9 +55,9 @@ Each scene's acts and responses are in §3, in order. The rules that apply to al
 
 | Element | Content | Notes |
 |---|---|---|
-| `<title>` | "Moments · Tabular UI" | Follows the site's title pattern [confirm the pattern] |
-| Heading (`h1`) | "Moments" | [confirm] |
-| One line under it | "One agent run, in five moments. Each one waits for you." | [confirm] |
+| `<title>` | "Moments · Tabular UI" | The site's pattern, "{Page} · Tabular UI", as every route's `meta` has it |
+| Heading (`h1`) | "Moments" | |
+| One line under it | "One agent run, in five moments. Each one waits for you." | |
 | The bar | `Tabs`, horizontal, five triggers: "Asking", "Thinking", "Showing", "Waiting", "Recording" | Below 391px of room, the list sits in a sideways-scrolling strip with an edge fade on whichever side hides a tab (`decisions.md` item 13) |
 | The moment's line | The `line` from `moments` in `src/content.ts`, exactly: "Suggested questions, the box you type in, and the conversation." / "The agent’s plan and reads, as it works." / "What an answer rests on, down to the entry." / "Where the run stops until you answer or approve." / "The run’s log and where it stands." | `--color-text-secondary` |
 | The scene | One `ChatThread` above one `ChatComposer`, in a bordered frame the width of Home's Agent block card | The composer sits in every scene, idle unless the scene uses it |
@@ -111,7 +111,7 @@ Each scoped reply is an `AgentBlock`, `authorship="AI"`.
 
 1. "Yes. {duplicatePayment.entity} paid supplier invoice {duplicatePayment.supplierInvoice} twice, {duplicatePayment.amountLabel} each time: entries {entries[0]} and {entries[1]}." As the data stands: "Yes. KUS paid supplier invoice MFL-58821 twice, $48,216.40 each time: entries API-KUS-2607-00007 and API-KUS-2607-00011."
 2. "H1 operating profit is {money(h1Gap.shortfall)} under budget. Exchange rates explain {money(h1Gap.exchangeRates)} of it." This is the site's own sentence, and as the data stands it reads ¥355m and ¥317m.
-3. "{numberWord(kasane.files.length, { capitalize: true })} files from {kasane.company.name}’s close, from `trial_balance_monthly.csv` to `bank_export_kjp_2026-09.csv`." As the data stands: "Fifteen files from Kasane’s close, …" [confirm]
+3. "{numberWord(kasane.files.length, { capitalize: true })} files from {kasane.company.name}’s close, from `trial_balance_monthly.csv` to `bank_export_kjp_2026-09.csv`." As the data stands: "Fifteen files from Kasane’s close, …"
 
 **Matching:** a sent text matches a suggestion when it contains it, ignoring case, spaces and closing punctuation. Anything else gets the scoped reply.
 
@@ -126,7 +126,7 @@ Each scoped reply is an `AgentBlock`, `authorship="AI"`.
 **First frame.**
 
 - **The thread:** the user turn "Did we pay any supplier invoice twice?" with `supplier_invoices_fy2026_h1.csv` attached.
-- **The action:** a `Button` `size="sm"` reading "Run", in the thread under the user turn [confirm the label].
+- **The action:** a `Button` `size="sm"` reading "Run", in the thread under the user turn.
 - **The dot:** on Run, with hidden text "Next: run the agent".
 
 **The run** starts on Run, takes 4800ms and stops on its own:
@@ -134,13 +134,13 @@ Each scoped reply is an `AgentBlock`, `authorship="AI"`.
 | ms | What arrives |
 |---|---|
 | 0 | `AgentBlock`, `authorship="AI"`. `AgentReasoning` folded: "Thinking…" with a spinner. The dot moves to it: "Next: open the reasoning". Send becomes Stop |
-| 0 | The reasoning text, whole: "Read the supplier invoices and payments for H1, matched each payment to its invoice, and looked for any invoice paid more than once." [confirm] |
+| 0 | The reasoning text, whole: "Read the supplier invoices and payments for H1, matched each payment to its invoice, and looked for any invoice paid more than once." |
 | 1200 | The reasoning settles: "Thought for 1s". `ToolGroup`: "Reading `supplier_invoices_fy2026_h1.csv`" |
 | 2000 | Read 1 done. "Reading `supplier_payments_fy2026_h1.csv`" |
 | 2800 | Read 2 done. "Reading `bank_export_kjp_2026-09.csv`" |
 | 3400 | Read 3 failed, open in place: "Couldn’t read the columns in `bank_export_kjp_2026-09.csv`: it has no header row." Next step: "I’ll take both payments as the payment file records them." The group's summary: "Read 2 of 3 files". These are the site's own Tool strings |
 | 3800 | The answer, whole: Asking's answer 1 |
-| 4200 | `AgentPlan`, `showActions={false}`, titled "Recover the duplicate payment" [confirm]. Step 1: "Ask where the reversal should go" |
+| 4200 | `AgentPlan`, `showActions={false}`, titled "Recover the duplicate payment". Step 1: "Ask where the reversal should go" |
 | 4500 | Step 2: "Propose the reversal of {entries[1]}" |
 | 4800 | Step 3: "Ask before sending {supplier} a recovery request". The run ends. Stop becomes Send |
 
@@ -168,7 +168,7 @@ Each scoped reply is an `AgentBlock`, `authorship="AI"`.
     - "{payments[0]}" → "{entries[0]}", meta "{supplierInvoice} · `supplier_invoices_fy2026_h1.csv`"
     - "{payments[1]}" → "{entries[1]}", meta "{supplierInvoice} · `supplier_invoices_fy2026_h1.csv`"
 
-  **The pairing is assumed by order** [confirm]: `kasane.json` lists the payments and the entries in the same order, but it doesn't say which payment settles which entry. If the export can't say, the tree joins at the invoice instead: amount → invoice → its two entries.
+  **The pairing is the source data's:** the payments file in `apps/demo/data/documents.json` settles `API-KUS-2607-00007` with `PAY-KUS-2608-0002` and `-00011` with `-0003`. `kasane.json` carries only the order, so the export writes each payment's entry beside it, and the tree reads that pair, never the order.
 - **Sources:** the two files, numbered 1 and 2, as `AttachmentRow`s with no `href`. `notChecked`:
   - "Invoices after September: the supplier file covers H1."
   - "`bank_export_kjp_2026-09.csv`: it has no header row."
@@ -192,8 +192,8 @@ Each scoped reply is an `AgentBlock`, `authorship="AI"`.
 
   | id | Label | Consequence line |
   |---|---|---|
-  | `open` | "Post it in October" | "The open period. September’s close stays as it is." [confirm] |
-  | `reopen` | "Reopen September" | "The correction stays inside H1. September’s close is redone." [confirm] |
+  | `open` | "Post it in October" | "The open period. September’s close stays as it is." |
+  | `reopen` | "Reopen September" | "The correction stays inside H1. September’s close is redone." |
 
   Plus Skip and Choose for me.
 - **The dot:** on the question as a whole, with hidden text "Next: answer the agent".
@@ -205,7 +205,7 @@ Each scoped reply is an `AgentBlock`, `authorship="AI"`.
 | Post it in October | "AI · Answered" | "Answered by you: Post it in October." | 2026-10 |
 | Reopen September | "AI · Answered" | "Answered by you: Reopen September." | 2026-09 |
 | Skip | "AI · Skipped" | "Skipped by you. I’ll post it in October." | 2026-10 |
-| Choose for me | "AI · Decided" | "I chose October: September’s close stays as signed off." [confirm] | 2026-10 |
+| Choose for me | "AI · Decided" | "I chose October: September’s close stays as signed off." | 2026-10 |
 
 These labels follow the site's own Question card (`asked()` in `src/specimens.tsx`).
 
@@ -219,7 +219,7 @@ These labels follow the site's own Question card (`asked()` in `src/specimens.ts
 3. **A new turn:** "Working…" for 1000ms, then a `Confirmation` in an `AgentBlock` `authorship="AI · Awaiting confirmation"`:
    - title: "Send a recovery request to {supplier}?" ("Midwest Freight Logistics LLC")
    - `changes`: "Nothing in the books. One email goes out."
-   - `reaches`: "{supplier}’s accounts team, by email. No one else." [confirm: the data names no contact]
+   - `reaches`: "{supplier}, by email. No one else." The data names no contact, so the line claims none (owner, 2026-11-28)
    - `confirmLabel`: "Send request", `stopLabel`: "Don’t send"
    - The dot: "Next: decide on the request".
 4. **The outcome:**
@@ -387,30 +387,25 @@ The full list, with accessibility for each, is §1 and §2 of [`state-inventory.
 
 - [ ] `Tool` gains the `stopped` status, with its README, stories and tests (Thinking decision 7). This is a product component, so it lands in its own PR first.
 
-**Retiring `apps/demo`:**
+**Retiring `apps/demo`** (owner, 2026-11-28), in one PR after `/moments` ships:
 
-- [ ] [confirm] What happens to `demo.tabularui.com`: a redirect to `/moments`, or the domain retired.
-- [ ] [confirm] The site's "Demo" link (`demo` in `src/content.ts`) becomes "Moments", pointing to `/moments` in the same tab.
-- [ ] [confirm] The demo's Vercel project, and `apps/demo` itself: deleted, or kept for `export-fixtures.mjs`, which writes the site's `kasane.json`.
-- [ ] [confirm] The page's `og.png`.
+- [ ] `demo.tabularui.com` redirects permanently to `tabularui.com/moments`, so links already shared still land.
+- [ ] The site's demo links go to `/moments` in the same tab: the footer's "Demo" reads "Moments", and Home's two "Open the demo" buttons read "See the five moments". `external.demo` in `src/content.ts` and `DemoAction` change with them, and `pages.spec.ts` follows.
+- [ ] `export-fixtures.mjs` and the source data it reads move out of `apps/demo` first, since the script writes the site's `kasane.json` and the story fixtures. Then `apps/demo` and its Vercel project are deleted.
+- [ ] `/moments` uses the site's one `og.png`, as every route does. The demo's `og-image.mjs` goes with the app.
 
-**Copy and data to confirm:**
+**Data:**
 
-- [ ] [confirm] The page's heading "Moments" and its line.
-- [ ] [confirm] The Run label, the reasoning text, the plan's title and steps.
-- [ ] [confirm] Asking's third answer.
-- [ ] [confirm] The two options' consequence lines, and Choose for me's reason, in Waiting.
-- [ ] [confirm] The recovery request's recipient, "{supplier}’s accounts team".
-- [ ] [confirm] The payment-to-entry pairing in Showing's tree. If the export can't say, the tree joins at the invoice.
-- [ ] [check] Which Recording rows are cut at 375px without timestamps.
+- [ ] The export writes each duplicate payment's entry beside it in `kasane.json`, for Showing's tree.
+- [ ] [check] Which Recording rows are cut at 375px without timestamps, measured in the built page. Decision 9 already covers any that are, so this sets only which rows the test checks.
 
 ## Conclusion
 
 - One page at `/moments` on the site, prerendered, with five scenes in a bar, each paced by the visitor and labelled with its components.
-- Every string and figure is written here, from the site's copy or from `kasane.json`. What the owner hasn't seen is marked [confirm].
+- Every string and figure is written here, from the site's copy or from `kasane.json`, and the owner approved each one on 2026-11-28.
 - Three corrections to the maps:
   - Thinking reads three files, as Recording and the site do.
   - Showing's tree puts payments in the middle and entries at the leaves, as the data does.
   - Waiting's every answer leads to a proposal, as the site's period rules do.
-- Before the build: `Tool`'s `stopped` status in its own PR, and the [confirm] items above.
+- Before the build: `Tool`'s `stopped` status in its own PR, and the pairing in the export.
 - Next method: **Break into bricks**.

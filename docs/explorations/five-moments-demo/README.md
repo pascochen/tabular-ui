@@ -7,7 +7,7 @@ Methods from the UX + AI library (Ileana Marcut) were run in this order, with he
 1. **Interview me to sharpen an idea**: [`interview.md`](interview.md)
 2. **Full flow mapper**, one map per moment: [`asking.md`](asking.md), [`thinking.md`](thinking.md), [`showing.md`](showing.md), [`waiting.md`](waiting.md), [`recording.md`](recording.md)
 3. **State inventory**, the page and all five scenes, with ten findings, all settled on 2026-11-28: [`state-inventory.md`](state-inventory.md)
-4. **Build brief (spec-first)**: the page to build, with every string and figure, the data model and the definition of done: [`build-brief.md`](build-brief.md)
+4. **Build brief (spec-first)**: the page to build, with every string and figure, the data model and the definition of done, all approved on 2026-11-28: [`build-brief.md`](build-brief.md)
 
 Still to run: **Break into bricks**. Then **Quick clarity check** and **Heuristic critique** on a working draft.
 
@@ -26,7 +26,6 @@ Still to run: **Break into bricks**. Then **Quick clarity check** and **Heuristi
 
 ## What is still open
 
-- The site's Edit entry posts an empty memo or period (`decisions.md` item 8). It's fixed on the site, not in these notes.
 - `AttachmentRow`'s "the file name is the link" appears in no scene ([`showing.md`](showing.md), R5).
 - Waiting's keyboard path after each new turn passes on reading the code. Confirm it in the built demo.
-- Retiring `apps/demo`, now that the page is a route on the site (`decisions.md` item 11): the route's path, the demo's URL and Vercel project, the site's links to it, and `og.png` ([`interview.md`](interview.md), open item 8).
+- Retiring `apps/demo` is decided (`build-brief.md` §7): `demo.tabularui.com` redirects to `/moments`, the site's links become "Moments" in the same tab, the fixture export moves out before the app and its Vercel project are deleted, and the page uses the site's `og.png`. It's one PR after the page ships.
