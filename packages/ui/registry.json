@@ -1200,7 +1200,7 @@
       "name": "tool",
       "type": "registry:component",
       "title": "Tool",
-      "description": "Each call the agent makes, as one line: what it’s doing, what it did, or what failed and what’s next. Sits inside an AgentBlock.",
+      "description": "Each call the agent makes, as one line: what it’s doing, what it did, what failed and what’s next, or what was stopped. Sits inside an AgentBlock.",
       "categories": ["product"],
       "author": "Pascal Chenier",
       "dependencies": ["@phosphor-icons/react@^2.1.10"],
