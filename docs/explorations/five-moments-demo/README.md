@@ -6,8 +6,9 @@ Methods from the UX + AI library (Ileana Marcut) were run in this order, with he
 
 1. **Interview me to sharpen an idea**: [`interview.md`](interview.md)
 2. **Full flow mapper**, one map per moment: [`asking.md`](asking.md), [`thinking.md`](thinking.md), [`showing.md`](showing.md), [`waiting.md`](waiting.md), [`recording.md`](recording.md)
+3. **State inventory**, the page and all five scenes, with ten findings to settle: [`state-inventory.md`](state-inventory.md)
 
-Still to run: **State inventory**, **Build brief (spec-first)** and **Break into bricks**. Then **Quick clarity check** and **Heuristic critique** on a working draft.
+Still to run: **Build brief (spec-first)** and **Break into bricks**. Then **Quick clarity check** and **Heuristic critique** on a working draft.
 
 ## Read the decisions first
 
@@ -24,6 +25,7 @@ Still to run: **State inventory**, **Build brief (spec-first)** and **Break into
 
 ## What is still open
 
+- The ten findings at the end of [`state-inventory.md`](state-inventory.md). The first, what reduced motion means in a scene the visitor drives, changes the most states.
 - `AttachmentRow`'s "the file name is the link" appears in no scene ([`showing.md`](showing.md), R5).
 - Waiting's keyboard path after each new turn passes on reading the code. Confirm it in the built demo.
 - The recommendation to let Don't post still lead to the recovery request ([`decisions.md`](decisions.md), check 6) is waiting on the owner.
