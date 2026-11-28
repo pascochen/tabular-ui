@@ -7,7 +7,7 @@ import { Spinner } from '../../foundational/Spinner';
 import { useAnnouncement } from '../announcement';
 import { WorkingLabel } from '../workingLabel';
 
-export type ToolStatus = 'running' | 'done' | 'failed';
+export type ToolStatus = 'running' | 'done' | 'failed' | 'stopped';
 
 /**
  * One call the agent made: a file read, a search, a query. Each state carries
@@ -46,6 +46,15 @@ export type ToolCall = {
        */
       next: React.ReactNode;
     }
+  | {
+      status: 'stopped';
+      /**
+       * The run was stopped while this call ran: "Stopped reading
+       * `supplier_payments_fy2026_h1.csv`". Neutral, with no spinner, and in
+       * the line's place. Never the past tense of `done`: the call didn't run.
+       */
+      stopped: React.ReactNode;
+    }
 );
 
 type Disclosure = {
@@ -64,7 +73,8 @@ export type ToolGroupProps = Disclosure & {
   calls: readonly (ToolCall & { id: string })[];
   /**
    * What the line says once every call has run, in the past: "Read 3 files".
-   * While one runs, the line says what that one is doing instead.
+   * While one runs, the line says what that one is doing instead, and once
+   * the run is stopped, what was stopped.
    */
   summary: React.ReactNode;
 };
@@ -222,6 +232,7 @@ function Call({ call, indent }: { call: ToolCall; indent?: boolean }) {
   const [open, setOpen] = useDisclosure({});
   const contentId = useId();
   if (call.status === 'failed') return <Failure error={call.error} next={call.next} />;
+  if (call.status === 'stopped') return <Line label={call.stopped} working={false} indent={indent} />;
   const hasDetail = call.detail != null;
   return (
     <div className="flex flex-col items-start">
@@ -242,7 +253,8 @@ function Call({ call, indent }: { call: ToolCall; indent?: boolean }) {
 /**
  * Tool — product. One call the agent made, as one line: what it's doing while
  * it runs, what it did once it has run, and what failed and what happens next
- * when it fails. `ToolGroup` folds calls made in a row into one line.
+ * when it fails, and what was stopped when the run is stopped mid-call.
+ * `ToolGroup` folds calls made in a row into one line.
  *
  * **A part of an `AgentBlock`, not a block of its own**, like
  * `AgentReasoning`. The block carries the rail and the authorship label.
@@ -257,12 +269,14 @@ function Call({ call, indent }: { call: ToolCall; indent?: boolean }) {
 function Tool({ open, defaultOpen, onOpenChange, className, ...call }: ToolProps) {
   const [isOpen, setOpen] = useDisclosure({ open, defaultOpen, onOpenChange });
   const contentId = useId();
-  // Running isn't news: the line says it. Finishing and failing are.
+  // Running isn't news: the line says it. Finishing, failing and stopping are.
   const live = useAnnouncement(call.status === 'running' ? '' : call.status, call.status !== 'running');
 
   let body: React.ReactNode;
   if (call.status === 'failed') {
     body = <Failure error={call.error} next={call.next} />;
+  } else if (call.status === 'stopped') {
+    body = <Line label={call.stopped} working={false} />;
   } else {
     const hasDetail = call.detail != null;
     body = (
@@ -294,6 +308,7 @@ function Tool({ open, defaultOpen, onOpenChange, className, ...call }: ToolProps
             {call.error} {call.next}
           </>
         ) : null}
+        {live === 'stopped' && call.status === 'stopped' ? call.stopped : null}
       </span>
     </div>
   );
@@ -302,29 +317,33 @@ function Tool({ open, defaultOpen, onOpenChange, className, ...call }: ToolProps
 /**
  * ToolGroup — calls the agent made in a row, folded into one line: "Read 3
  * files". While a call runs, the line says what that call is doing, so the
- * summary's past tense shows only once every call has run. Opened, it lists
- * each call as its own line. A failed call's line shows under the group's
- * whether it's open or not.
+ * summary's past tense shows only once every call has run. Stopped mid-call,
+ * the line says what was stopped, never the summary: not every call ran.
+ * Opened, it lists each call as its own line. A failed call's line shows
+ * under the group's whether it's open or not.
  */
 function ToolGroup({ calls, summary, open, defaultOpen, onOpenChange, className }: ToolGroupProps) {
   const [isOpen, setOpen] = useDisclosure({ open, defaultOpen, onOpenChange });
   const contentId = useId();
   const current = calls.find((c) => c.status === 'running');
+  // A stop ends the run, so nothing runs after the stopped call.
+  const stopped = current ? undefined : calls.find((c) => c.status === 'stopped');
   const failed = calls.filter((c) => c.status === 'failed');
   const shown = isOpen ? calls : failed;
 
-  // News: the group finishing, and each failure as it lands.
-  const message = [current ? '' : 'done', ...failed.map((c) => c.id)].filter(Boolean).join(' ');
+  // News: the group finishing or being stopped, and each failure as it lands.
+  const end = current ? '' : stopped ? 'stopped' : 'done';
+  const message = [end, ...failed.map((c) => c.id)].filter(Boolean).join(' ');
   const live = useAnnouncement(message, !current);
 
   return (
     <div
       data-slot="tool-group"
-      data-status={current ? 'running' : failed.length ? 'failed' : 'done'}
+      data-status={current ? 'running' : stopped ? 'stopped' : failed.length ? 'failed' : 'done'}
       className={cn('flex flex-col items-start', className)}
     >
       <Line
-        label={current ? current.running : summary}
+        label={current ? current.running : stopped ? stopped.stopped : summary}
         working={current != null}
         startedAt={current?.startedAt}
         workKey={current?.id}
@@ -356,7 +375,7 @@ function ToolGroup({ calls, summary, open, defaultOpen, onOpenChange, className 
       <span role="status" className="sr-only">
         {live ? (
           <>
-            {current ? null : <>{summary}. </>}
+            {current ? null : <>{stopped ? stopped.stopped : summary}. </>}
             {failed.map((c) => (
               <span key={c.id}>
                 {c.error} {c.next}{' '}

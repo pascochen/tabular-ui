@@ -63,6 +63,16 @@ const bankFailure = {
   next: 'I’ll take both payments as the invoice file records them.',
 };
 
+/** The run was stopped while the payments file was being read. */
+const stoppedPayments = {
+  running: readPayments.running,
+  stopped: (
+    <>
+      Stopped reading <Ident>{payments}</Ident>
+    </>
+  ),
+};
+
 const readBank = {
   running: (
     <>
@@ -154,6 +164,43 @@ export const Failed: Story = {
 };
 
 /**
+ * Stopped: the run was stopped while the call ran. It says what was stopped,
+ * neutral, with no spinner and nothing to open. Never the past tense: the
+ * call didn't run.
+ */
+export const Stopped: Story = {
+  render: () => <Tool {...stoppedPayments} status="stopped" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText(/^Stopped reading/)).toBeVisible();
+    await expect(canvas.queryByRole('button')).toBeNull();
+    await expect(canvas.queryByText(/^Read /)).toBeNull();
+    await expect(canvasElement.querySelector('[data-slot="spinner"]')).toBeNull();
+    await expect(canvasElement.querySelector('[data-slot="tool"]')).toHaveAttribute('data-status', 'stopped');
+  },
+};
+
+/**
+ * Runs, then is stopped while you watch. The spinner goes, the line says what
+ * was stopped, and the live region says it once.
+ */
+export const Stops: Story = {
+  render: function Stops() {
+    const [stopped, setStopped] = useState(false);
+    useEffect(() => {
+      const timer = setTimeout(() => setStopped(true), 600);
+      return () => clearTimeout(timer);
+    }, []);
+    return stopped ? <Tool {...stoppedPayments} status="stopped" /> : <Tool {...readPayments} status="running" />;
+  },
+  play: async ({ canvasElement }) => {
+    const status = () => canvasElement.querySelector('[data-slot="tool"] > [role="status"]');
+    await waitFor(() => expect(status()).toHaveTextContent(`Stopped reading ${payments}`), { timeout: 3000 });
+    await expect(canvasElement.querySelector('[data-slot="spinner"]')).toBeNull();
+  },
+};
+
+/**
  * Runs, then finishes while you watch. The live region says the past tense
  * once the call has run, then empties.
  */
@@ -204,6 +251,33 @@ export const GroupRunning: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('button', { name: `Reading ${payments}` })).toBeVisible();
     await expect(canvas.queryByText('Read 2 files')).toBeNull();
+  },
+};
+
+/**
+ * Stopped mid-call: the line says what was stopped, never the summary, since
+ * not every call ran. The group doesn't read as done.
+ */
+export const GroupStopped: Story = {
+  render: () => (
+    <ToolGroup
+      summary="Read 2 files"
+      calls={[
+        { ...readInvoices, id: 'invoices', status: 'done' },
+        { ...stoppedPayments, id: 'payments', status: 'stopped' },
+      ]}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const toggle = canvas.getByRole('button', { name: `Stopped reading ${payments}` });
+    await expect(canvas.queryByText('Read 2 files')).toBeNull();
+    await expect(canvasElement.querySelector('[data-slot="tool-group"]')).toHaveAttribute('data-status', 'stopped');
+    // Opened: the read that ran, then the one that was stopped, in its place.
+    await userEvent.click(toggle);
+    const items = canvas.getAllByRole('listitem');
+    await expect(items).toHaveLength(2);
+    await expect(items[1]).toHaveTextContent(`Stopped reading ${payments}`);
   },
 };
 

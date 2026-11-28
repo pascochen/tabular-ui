@@ -97,7 +97,7 @@ const descriptions = {
   StatusBadge: 'A run or validation status.',
   StatusDot:
     'A status as a 6px mark, where a badge will not fit: solid when it waits on the viewer, hollow when it does not.',
-  Tool: 'Each call the agent makes, as one line: what it’s doing, what it did, or what failed and what’s next. Sits inside an AgentBlock.',
+  Tool: 'Each call the agent makes, as one line: what it’s doing, what it did, what failed and what’s next, or what was stopped. Sits inside an AgentBlock.',
   Toolbar: 'A row of controls above a table or view.',
   TruncatedText: 'Text cut to fit, with the full text in a tooltip.',
 };
