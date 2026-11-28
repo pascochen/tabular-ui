@@ -498,6 +498,7 @@ A test checks that every displayed total in an exact view equals the sum of its 
   - It is announced once ("Not posted."), and Replay appears.
 - **Edit entry** (decided 2026-10-26, owner) turns the entry's memo and period into the library's `Field` and `Input`, with Done and Cancel.
   - Done returns to the proposal showing the change, still waiting for Post.
+  - *Changed 2026-11-28 (owner):* Done with the memo or the period empty (after trimming) keeps the form open. Done stays enabled. Each empty field shows `Field`'s `error`, "Enter a memo." or "Enter a period, like 2026-10.", what was typed is kept, and focus moves to the first empty field. An error clears once its field has text. Until then Done took an empty field, and Post entry posted the entry without it (the failure log, 2026-11-28).
   - The amount stays read-only, with a line saying why: it is the duplicate's, from data.
   - Focus goes to the period field on Edit, and back to Edit entry on Done or Cancel.
 - After Post or Don't post, focus moves to Replay. After Replay finishes, focus moves to Post entry and "Awaiting review." is announced. Focus is never dropped on the page.

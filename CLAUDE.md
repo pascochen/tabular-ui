@@ -280,6 +280,7 @@ The log was a section of this file until 2026-11-11. It is 120 entries, and it w
 - A client-rendered view lands its own URL fragment on mount. Test a link by loading it from another URL.
 - A scroll that runs on mount runs on every mount. Check it on each way into the view.
 - A rule that hangs from a mark (a thread's rule under its caret) is placed against that mark's centre, not the edge they share. Held by `channel-message.spec.ts`.
+- An edit that feeds a commit checks what the commit needs at its own Done: an empty required field keeps the form open with its `Field` error, and focus goes to it. Test each field empty, not only changed. Held by the site's `playback.spec.ts`.
 
 ### Accessibility
 
