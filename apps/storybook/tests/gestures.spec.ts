@@ -1,5 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
+import { WASH_HOLD_MS, WASH_IN_MS, WASH_OUT_MS, WASH_STILL_MS } from '../../../packages/ui/src/lib/gestures';
+
 import { copy, gotoStory } from './helpers';
 
 /**
@@ -66,6 +68,29 @@ test.describe('M2: copied cells take a wash', () => {
   const STORY = 'product-datatable--default';
   const cells = (page: Page) => page.locator('#storybook-root tbody td');
 
+  /**
+   * The wash lasts 740ms from the copy (600ms under reduced motion), and the
+   * test can only look after `copy()` has read the clipboard back. On CI's
+   * Linux runner that read alone took 446–729ms, so the checks landed after
+   * the wash had moved on or gone. The page's clock stops once the story has
+   * loaded, before the copy starts the wash's timers, and only `runFor` moves
+   * it: however long a round trip takes, none of it reaches the wash, and each
+   * phase's boundary is checked to the millisecond.
+   *
+   * A minute ahead because the clock runs from `install` until the pause lands,
+   * and `pauseAt` refuses a time in the past (elapsed.spec.ts). It stops after
+   * the load, not before: the table's virtualizer measures on animation frames.
+   * The CSS animations run on real time either way; these tests read their
+   * names and delays, not their progress.
+   */
+  async function gotoWithClock(page: Page, reduced = false) {
+    const now = Date.now();
+    await page.clock.install({ time: now });
+    await gotoStory(page, STORY);
+    if (reduced) await reduceMotion(page);
+    await page.clock.pauseAt(now + 60_000);
+  }
+
   /** Selects the first two rows, whole cells, as a drag would. */
   const selectTwoRows = (page: Page) =>
     page.evaluate(() => {
@@ -86,9 +111,8 @@ test.describe('M2: copied cells take a wash', () => {
   });
 
   test('a copy washes the copied cells in, as one band, then out, and says Copied once', async ({ page }) => {
-    await gotoStory(page, STORY);
-    // Every state the first cell passes through, with the animation it ran: the
-    // out phase lasts 200ms, too short to catch by polling after the fact.
+    await gotoWithClock(page);
+    // Every state the first cell passes through, with the animation it ran.
     await page.evaluate(() => {
       const td = document.querySelector('#storybook-root tbody td') as HTMLElement;
       const seen: string[] = [];
@@ -114,10 +138,21 @@ test.describe('M2: copied cells take a wash', () => {
       .evaluateAll((tds) => tds.map((td) => parseFloat(getComputedStyle(td, '::after').animationDelay)));
     expect(delays[0]).toBe(0);
     expect(delays[delays.length - 1]).toBeGreaterThan(0);
-    expect(delays[delays.length - 1]).toBeLessThan(0.14);
+    expect(delays[delays.length - 1]).toBeLessThan(WASH_IN_MS / 1000);
+
+    // In and held, then out on the millisecond: 140ms in, 400ms held.
+    await page.clock.runFor(WASH_IN_MS + WASH_HOLD_MS - 1);
+    await expect(first).toHaveAttribute('data-copied', 'in');
+    await page.clock.runFor(1);
+    await expect(first).toHaveAttribute('data-copied', 'out');
+    // Said a frame after the copy, which `runFor` has passed.
     await expect(page.locator('#storybook-root').getByRole('status')).toHaveText('Copied');
 
-    await expect.poll(async () => (await copiedStates(page)).filter(Boolean)).toEqual([]);
+    // Out for 200ms, then gone from every cell.
+    await page.clock.runFor(WASH_OUT_MS - 1);
+    await expect(first).toHaveAttribute('data-copied', 'out');
+    await page.clock.runFor(1);
+    expect((await copiedStates(page)).filter(Boolean)).toEqual([]);
     expect(await page.evaluate(() => (window as unknown as { washSeen: string[] }).washSeen)).toEqual([
       'in:tui-wash-in',
       'out:tui-wash-out',
@@ -126,14 +161,16 @@ test.describe('M2: copied cells take a wash', () => {
   });
 
   test('under reduced motion the tone shows still, then goes', async ({ page }) => {
-    await gotoStory(page, STORY);
-    await reduceMotion(page);
+    await gotoWithClock(page, true);
     await selectTwoRows(page);
     await copy(page);
     const first = cells(page).first();
     await expect(first).toHaveAttribute('data-copied', 'still');
     expect(await animation(first, '::after')).toBe('none');
-    await expect(first).not.toHaveAttribute('data-copied', { timeout: 2000 });
+    await page.clock.runFor(WASH_STILL_MS - 1);
+    await expect(first).toHaveAttribute('data-copied', 'still');
+    await page.clock.runFor(1);
+    await expect(first).not.toHaveAttribute('data-copied');
   });
 });
 
