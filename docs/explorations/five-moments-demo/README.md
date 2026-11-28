@@ -1,13 +1,12 @@
 # Five-moments demo: planning
 
-2026-11-27. The owner wants to replace the Kasane demo (`apps/demo`) with a page of the five moments of an agent run: Asking, Thinking, Showing, Waiting and Recording. Each moment is an interactive scene, where the visitor can see how the agent runs. **Nothing is built yet.** These are the planning notes, decided with the owner, and the starting point for the build brief.
+2026-11-27. The owner wants to replace the Kasane demo (`apps/demo`) with a page of the five moments of an agent run: Asking, Thinking, Showing, Waiting and Recording. Each moment is an interactive scene, where the visitor can see how the agent runs. **Nothing is built yet.** These are the planning notes, decided with the owner. The page to build is [`build-brief.md`](build-brief.md).
 
 Methods from the UX + AI library (Ileana Marcut) were run in this order, with her AI product principles as the standing bar:
 
 1. **Interview me to sharpen an idea**: [`interview.md`](interview.md)
 2. **Full flow mapper**, one map per moment: [`asking.md`](asking.md), [`thinking.md`](thinking.md), [`showing.md`](showing.md), [`waiting.md`](waiting.md), [`recording.md`](recording.md)
 3. **State inventory**, the page and all five scenes, with ten findings, all settled on 2026-11-28: [`state-inventory.md`](state-inventory.md)
-
 4. **Build brief (spec-first)**: the page to build, with every string and figure, the data model and the definition of done: [`build-brief.md`](build-brief.md)
 
 Still to run: **Break into bricks**. Then **Quick clarity check** and **Heuristic critique** on a working draft.
