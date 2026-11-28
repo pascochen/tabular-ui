@@ -6,7 +6,7 @@ Method: State inventory (UX + AI library), with Ileana Marcut's AI product princ
 - **Platform:** the web. Desktop and a 375px phone, with mouse, touch, keyboard and screen reader, in dark and light.
 - **Main job:** a visitor (a designer first, then an engineer or a recruiter) plays each moment and leaves finding the agent components intuitive, smooth and minimal, with a link from each component to Storybook.
 
-Everything below follows the five flow maps and [`decisions.md`](decisions.md), which win where this file and they disagree, until the findings at the end are settled. **[assumed]** marks a state that rests on something not yet decided. **[check]** marks something to measure in the built page. **Finding** marks a state the maps don't handle yet. The findings are collected in §4.
+Everything below follows the five flow maps and [`decisions.md`](decisions.md), which win where this file and they disagree. The findings at the end are all settled there. **[assumed]** marks a state that rests on something not yet decided. **[check]** marks something to measure in the built page. **Finding** marks a state the maps don't handle yet. The findings are collected in §4.
 
 ## 0. Rules every state follows
 
@@ -25,8 +25,8 @@ These hold in every state below, so the tables don't repeat them.
 
 | State | What the visitor sees | How they move on | Accessibility |
 |---|---|---|---|
-| **First paint, before script** | The default scene's first frame, with no nudge dot. **[assumed]** The page is prerendered, as the site is. If it's a client-only Vite build, as `apps/demo` is today, this state is a blank page, which breaks "never show a blank". | The page hydrates, and the dot appears | The failure log: a state only script can clear never reaches server HTML. So nothing hides until the client acts, and the controls look the same before and after |
-| **No JavaScript** | **Finding 7.** The five first frames in order, each under its moment's name, with no `Tabs` bar. Read top to bottom, they're the run. The labels still link to Storybook | — | Headings for each moment, so the run can be navigated by heading |
+| **First paint, before script** | The default scene's first frame, from the prerendered HTML, with no nudge dot (`decisions.md` item 11: the page is a route on the site) | The page hydrates, and the dot appears | The failure log: a state only script can clear never reaches server HTML. So nothing hides until the client acts, and the controls look the same before and after |
+| **No JavaScript** | The five first frames in order, each under its moment's name, with no `Tabs` bar. Read top to bottom, they're the run. The labels still link to Storybook (item 11). Checked by the site's own test with scripts blocked | — | Headings for each moment, so the run can be navigated by heading |
 | **Default (no fragment)** | Asking, at its first frame. **[assumed]** Asking is the default | Pick a moment in the bar | The active tab is `aria-selected`. Focus isn't moved |
 | **Deep link** (`#thinking`, …) | That scene, at its first frame. An unknown fragment opens Asking and rewrites the fragment | — | Test it by loading it from another URL (failure log). A view lands its own fragment on mount |
 | **Switching moments** | The other scene, as the visitor left it. A run that was in progress is finished on return | Back to any moment | Arrow keys move through the bar (`Tabs`). The scene isn't announced, and the tab's name is enough |
@@ -34,11 +34,11 @@ These hold in every state below, so the tables don't repeat them.
 | **Tab hidden mid-run** | When they come back, the run picks up where it was and finishes. Elapsed figures count from their start, so they stay true | — | — |
 | **Offline, after load** | Every scene still works, since nothing is fetched. A Storybook link opens a new tab that fails, and that's the browser's own message | Come back online | — |
 | **Slow load** | The first frame from the server, with no dot until hydration (the first row) | — | Nothing announced. There's no spinner at page level |
-| **A scene fails** (script error) | **Finding 10.** That scene's area says "This moment didn't load. Reload the page to try it again." The bar and the other four scenes still work | Reload, or pick another moment | The message is `role="alert"`. Focus isn't moved |
-| **A Storybook label points to a missing story** | **Finding 8.** Storybook's own "not found" in the new tab | — | Prevent it rather than design it: a test that every label's story id is in Storybook's `index.json` |
-| **Phone, 375px** | The bar holds five tabs. **[check]** Whether "Asking Thinking Showing Waiting Recording" fits at `--text-sm`. If it doesn't, the list scrolls sideways with an edge mask, and never wraps to two lines | Swipe the bar | Each tab stays at least 24px tall (WCAG 2.5.8) |
-| **Text at 200%** | Rows and controls grow to fit their text (§7.6). The bar scrolls, as on a phone | — | WCAG 1.4.4. **[check]** No text is clipped in any scene |
-| **Forced colours** | **Finding 6.** The nudge dot is drawn with a border or `forced-colors:bg-[CanvasText]`, as `StatusDot` does. A dot drawn only by `background` disappears | — | The failure log: a mark drawn only by `background` is gone in forced colours |
+| **A scene fails** (script error) | That scene's area says "This moment didn't load. Reload the page to try it again." The bar and the other four scenes still work. Each scene has its own error boundary (item 14) | Reload, or pick another moment | The message is `role="alert"`. Focus isn't moved |
+| **A Storybook label points to a missing story** | Prevented, not designed: a test fails the build if any label's story id is missing from Storybook's `index.json` (item 12) | — | — |
+| **Phone, 375px** | One line of five tabs in a sideways-scrolling strip, with an edge fade on whichever side still hides a tab (item 13). Measured: the five need 391px, and 343px is available. The active tab scrolls into view | Swipe the bar, or the scene's "Next: …" | Each tab stays at least 24px tall (WCAG 2.5.8). A focus ring within 3px of the strip's edge is drawn inside (failure log). Arrow keys move through the tabs and scroll the strip |
+| **Text at 200%** | Rows and controls grow to fit their text (§7.6). The bar scrolls, as on a phone: the five need 651px | — | WCAG 1.4.4. **[check]** No text is clipped in any scene |
+| **Forced colours** | The nudge dot keeps its mark: `forced-colors:bg-[CanvasText]`, as `StatusDot` does (item 10). A dot drawn only by `background` would disappear | — | The failure log: a mark drawn only by `background` is gone in forced colours. The site's forced-colours test covers the route |
 | **Dark or light** | The page follows the system. **[assumed]** Whether it has a toggle, as the site does | — | Both modes measured by `pnpm --filter tabular-ui contrast`. The dot's ink meets 3:1 against the canvas in each (WCAG 1.4.11) |
 
 **Not applicable, and why.** *Permission denied:* the page asks for no browser permission. The paperclip attaches a sample file without opening the OS picker, and copying is the visitor's own act. *No results after a filter:* no scene has a filter. *Too much data:* the data is fixed. The one way a scene grows is off-script messages, which `MessageScroller` handles and Replay clears. *Stale or cached:* the scenes fetch nothing. A cached page after a deploy is covered by the Storybook-link test.
@@ -115,7 +115,7 @@ Off-script input doesn't get the scoped reply here. A wait stays open until it's
 | **Not posted** (done) | "AI · Not posted", "declined by you", and a **skipped** row naming the invoice | Replay, or back to Asking | The same announcement form: "Not posted. Run log updated." |
 | **Editing the entry** | As in Waiting, empty-field error included | — | As in Waiting |
 | **Under reduced motion** | The new row arrives passed, and the mark swaps without being drawn | — | — |
-| **Phone, 375px** | **Finding 5.** Since #227, a row whose name is cut opens in place to the full name. At 375px the two passed reads are cut, so they're controls too. The map's "a passed row isn't a control" and its Tab path (the failed row, then the proposal's actions) hold on desktop only | Tap any cut row | Each cut row is a Tab stop with `aria-expanded`. The dot still marks only the failed row |
+| **Phone, 375px** | Since #227, a row whose name is cut opens in place to the full name. At 375px the two passed reads are cut, so they're controls too, with their real names (item 9). "A passed row isn't a control" holds on desktop only | Tap any cut row | Each cut row is a Tab stop with `aria-expanded`. The dot still marks only the failed row |
 | **Copying the log** | The rows copy as plain text, an open row's error included | — | `identifier-copy.spec.ts` |
 
 ## 3. AI principles this inventory leans on
@@ -131,18 +131,18 @@ Off-script input doesn't get the scoped reply here. A wait stays open until it's
 2. **Stopped, now that parts arrive whole. Settled 2026-11-28 (owner):** the "Working…" line becomes "Stopped" in place, as `Tool`'s stopped read does. `decisions.md` item 6.
 3. **Off-script in Asking has nowhere to send the dot. Settled 2026-11-28 (owner):** the scoped reply points to Replay, and the dot goes there. No new pattern. `decisions.md` item 7.
 4. **Edit entry accepts empty fields. Settled 2026-11-28 (owner):** `Field`'s error on Done, with the draft kept and focus on the first empty field. `decisions.md` item 8. The site's `Proposal` (`apps/site/src/specimens.tsx`) has the same bug, to fix on the site.
-5. **Recording's keyboard path at phone width.** After #227 the cut passed rows are controls. Update Recording's map, and decide whether the dot ignores them, as proposed.
-6. **The nudge dot in forced colours.** It needs `forced-colors:bg-[CanvasText]` or a border, as `StatusDot` has.
-7. **Prerender, and the no-JavaScript page.** The demo is a client-only Vite app today. The first paint is blank until script runs. Decide whether the new page is prerendered like the site, and whether without script it shows the five first frames in order.
-8. **A test for the Storybook labels.** Every label's story id must exist in Storybook's `index.json`, or a renamed story breaks a link silently.
-9. **The bar at 375px and at 200% text.** Measure whether the five tabs fit, and give the list a sideways scroll with an edge mask if they don't.
-10. **An error boundary per scene.** One failing scene says so in its own area, and the other four keep working.
+5. **Recording's keyboard path at phone width. Settled 2026-11-28 (owner):** the cut passed rows are controls, with the real names kept, and the dot marks only the failed row. `decisions.md` item 9.
+6. **The nudge dot in forced colours. Settled 2026-11-28, a build rule:** `forced-colors:bg-[CanvasText]`, as `StatusDot` has. `decisions.md` item 10.
+7. **Prerender, and the no-JavaScript page. Settled 2026-11-28 (owner):** the page is a prerendered route of the site, and `apps/demo` is retired. Without script it shows the five first frames in order. `decisions.md` item 11.
+8. **A test for the Storybook labels. Settled 2026-11-28, a build rule:** every label's story id must exist in Storybook's `index.json`. `decisions.md` item 12.
+9. **The bar at 375px and at 200% text. Settled 2026-11-28 (owner):** measured, it doesn't fit (391px needed, 343px available). It scrolls sideways with an edge fade. `decisions.md` item 13.
+10. **An error boundary per scene. Settled 2026-11-28, a build rule:** one failing scene says so in its own area, and the other four keep working. `decisions.md` item 14.
 
 ## Conclusion
 
 - The page has 15 page-level states and between 6 and 11 per scene, each designed above with what's seen, the way on, and how it's announced.
 - Three states the maps miss come from the components themselves: a stop before a whole answer, an off-script reply with no starter left, and an entry posted with empty fields.
 - Two come from this week's library work: Recording's cut rows are controls at phone width (#227), and the nudge dot must survive forced colours, as `StatusDot` does.
-- Four are page-level and need a build decision: prerendering and the no-JavaScript page, the Storybook-link test, the bar's width, and an error boundary per scene.
-- Findings 1 to 4 are settled (`decisions.md` items 2 and 6 to 8). Findings 5 to 10 are open.
+- Four are page-level: the page is a prerendered route of the site, the Storybook labels are tested, the bar scrolls on a phone, and each scene has its own error boundary.
+- All ten findings are settled (`decisions.md` items 2 and 6 to 14).
 - Next methods: **Build brief (spec-first)**, then **Break into bricks**.

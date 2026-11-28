@@ -19,7 +19,7 @@ These override anything in the per-moment flow maps that says otherwise.
 
 ## Settled with the owner, 2026-11-28, from the state inventory
 
-These settle findings 2 to 4 in [`state-inventory.md`](state-inventory.md). Finding 1 sharpened item 2 above.
+Items 6 to 14 settle findings 2 to 10 in [`state-inventory.md`](state-inventory.md). Finding 1 sharpened item 2 above. Items 10, 12 and 14 are build rules, which needed no call.
 
 6. **A stop before the answer: the working line becomes "Stopped", in place.** Answers arrive whole (item 3), so in Asking a stop always lands before the answer. The agent's turn stays, and its "Working…" line turns into "Stopped": neutral, with no spinner. Replay appears, and focus returns to the field. This replaces Asking decision 6's "the partial answer stays", which assumed streaming.
    *Why:* it's the treatment Thinking decision 7 gives a stopped read (`Tool`'s `stopped` status), so a stop reads the same in every scene. The turn stays, so the thread still records that the agent was stopped.
@@ -27,6 +27,17 @@ These settle findings 2 to 4 in [`state-inventory.md`](state-inventory.md). Find
    *Why:* it uses only what exists. A reply that lists the questions as buttons would be a new pattern, a reply with suggested follow-ups, which nothing in `docs/components.md` has.
 8. **Edit entry with an empty field: an error under it.** Done stays enabled. Pressing it with the memo or the period empty keeps the form open, shows `Field`'s error with its warning icon ("Enter a memo." / "Enter a period, like 2026-10."), keeps what was typed, and moves focus to the first empty field. In Waiting and Recording alike.
    *Why:* the site's `Proposal` (`apps/site/src/specimens.tsx`) sets the entry from the draft with no check, so an empty memo or period is posted. A disabled Done wouldn't say why it's off, and restoring the old value would undo the visitor's edit without a word. **The site has the same bug,** and it's fixed on the site, not here.
+
+9. **Recording at phone width: the cut rows are controls.** Since #227, a run log row whose name is cut opens in place to the full name. At 375px the two passed reads are cut, so they're tap targets and Tab stops too, with their real names kept. The dot still marks only the failed row. Recording's "a passed row isn't a control" and its Tab path hold on desktop only.
+   *Why:* the data stays real, and the scene shows the library's own fix where it matters.
+10. **The nudge dot in forced colours: `forced-colors:bg-[CanvasText]`.** A build rule, with no call needed: it's how `StatusDot` keeps its mark, and the failure log says a mark drawn only by `background` is gone in forced colours.
+11. **The page is a prerendered route of the site, and `apps/demo` is retired.** The page moves into `apps/site` as one of its routes. Its HTML is each scene's first frame, with no dot until hydration. Without JavaScript it shows the five first frames in order, each under its moment's name, with no bar. It inherits the site's tests on every route: reduced motion, forced colours, no JavaScript, 320px.
+   *Why:* `apps/demo` is a client-only Vite app, so its first paint is blank until the script runs, and without JavaScript nothing shows. The site already prerenders, and its tests already hold the rules these decisions lean on.
+   *Still open:* the route's path, what happens to the demo's URL and its Vercel project, the site's links to the demo, and `og.png` ([`interview.md`](interview.md), open item 8).
+12. **A test for the Storybook labels.** A build rule: the build fails if any label's story id is missing from Storybook's `index.json`, so a renamed story never breaks a link silently.
+13. **The bar on a phone scrolls sideways.** Measured in Storybook on 2026-11-28: the five tabs at `--text-sm` need 391px at 375px wide, where 343px is available, and 651px at 200% text. The bar stays one line, in a sideways-scrolling strip with an edge fade on whichever side still hides a tab (Combobox's scroll cue). The active tab scrolls into view. A focus ring within 3px of the strip's edge is drawn inside. It's built in the page, with no change to `Tabs`.
+   *Why:* the five stay a timeline. A `Select` would hide that, and numbered tabs would be a new pattern. Each scene's "Next: …" also moves the visitor on.
+14. **An error boundary per scene.** A build rule: a scene that fails says "This moment didn't load. Reload the page to try it again." in its own area, and the bar and the other four scenes keep working.
 
 ## Pre-build checks, run 2026-11-27
 
