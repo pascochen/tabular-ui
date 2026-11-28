@@ -8,8 +8,9 @@ Methods from the UX + AI library (Ileana Marcut) were run in this order, with he
 2. **Full flow mapper**, one map per moment: [`asking.md`](asking.md), [`thinking.md`](thinking.md), [`showing.md`](showing.md), [`waiting.md`](waiting.md), [`recording.md`](recording.md)
 3. **State inventory**, the page and all five scenes, with ten findings, all settled on 2026-11-28: [`state-inventory.md`](state-inventory.md)
 4. **Build brief (spec-first)**: the page to build, with every string and figure, the data model and the definition of done, all approved on 2026-11-28: [`build-brief.md`](build-brief.md)
+5. **Break into bricks**: the build in 43 steps and four stages, each with its check, and the bricks that need extra care: [`bricks.md`](bricks.md)
 
-Still to run: **Break into bricks**. Then **Quick clarity check** and **Heuristic critique** on a working draft.
+Still to run, on a working draft: **Quick clarity check** and **Heuristic critique**.
 
 ## Read the decisions first
 
@@ -27,5 +28,6 @@ Still to run: **Break into bricks**. Then **Quick clarity check** and **Heuristi
 ## What is still open
 
 - `AttachmentRow`'s "the file name is the link" appears in no scene ([`showing.md`](showing.md), R5).
-- Waiting's keyboard path after each new turn passes on reading the code. Confirm it in the built demo.
+- Waiting's keyboard path after each new turn passes on reading the code. Confirm it in the built demo (`bricks.md`, brick 32).
+- `ToolGroup` would read a stopped run as done, and the summary after a stop has no copy yet. Both are settled in `Tool`'s `stopped` PR (`bricks.md`, brick 1).
 - Retiring `apps/demo` is decided (`build-brief.md` §7): `demo.tabularui.com` redirects to `/moments`, the site's links become "Moments" in the same tab, the fixture export moves out before the app and its Vercel project are deleted, and the page uses the site's `og.png`. It's one PR after the page ships.
