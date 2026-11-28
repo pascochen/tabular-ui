@@ -13,7 +13,7 @@ Everything below follows the five flow maps and [`decisions.md`](decisions.md), 
 These hold in every state below, so the tables don't repeat them.
 
 - **The nudge.** A still ink dot beside the next control, and never a pulse. Hidden text beside the control names the step ("Next: pick a question"). It's read when the visitor reaches the control and isn't a live region, so it never interrupts. It moves only after the visitor acts, and it goes when the scene is done.
-- **Reduced motion.** Each scripted response lands whole, as its rest frame, with no timed steps. Spinners stand still. Nothing slides or fades. Replay jumps to the first frame. **[assumed]** See finding 1: this is how `decisions.md` item 2 reads in a scene the visitor drives.
+- **Reduced motion.** The visitor's acts stay. Each scripted response lands whole, as its rest frame, with no timed steps. Nothing slides, fades or spins. Replay goes back to the first frame (`decisions.md` item 2, settled 2026-11-28).
 - **Automated browser** (`navigator.webdriver`). As under reduced motion, so captures are the same every time.
 - **Timing.** Every run is 5s or less. Parts arrive whole, never letter by letter.
 - **Focus.** A scene never takes focus when it opens: focus stays on the tab the visitor picked. After an act, focus goes where the component sends it, and it's never dropped.
@@ -127,7 +127,7 @@ Off-script input doesn't get the scoped reply here. A wait stays open until it's
 
 ## 4. Findings to settle before the build brief
 
-1. **What reduced motion means in a scene the visitor drives.** `decisions.md` item 2 says "each scene shows its rest frame at once". Read literally, Asking would open already answered and the visitor would have nothing to do. This inventory reads it as: each scripted response lands whole, at once, after the act that starts it. The site's `quality.spec.ts` checks rest frames on its routes, so confirm the demo's reading, and what its test will check, with the owner.
+1. **What reduced motion means in a scene the visitor drives. Settled 2026-11-28 (owner):** the acts stay, and each response lands whole, at once, after the act that starts it. Read literally, `docs/site.md` §6 would open every scene finished. The site's own Agent block card already works this way, and `quality.spec.ts` checks only that nothing animates. Recorded as `decisions.md` item 2.
 2. **Stopped, now that parts arrive whole.** Asking decision 6 kept "the partial answer". With no streaming, a stop always comes before the answer, so the block would be empty. Proposed: "Stopped." as the block's one line.
 3. **Off-script in Asking has nowhere to send the dot.** `ChatStarter` shows only while the thread is empty, so after any send it's gone. Proposed: the scoped reply ends with the three questions as `Button`s. This needs a check that it doesn't become a new pattern (a reply with suggested follow-ups), and that `docs/components.md` doesn't already have one.
 4. **Edit entry accepts empty fields.** The site's `Proposal` (in `apps/site/src/specimens.tsx`) sets the entry from the draft with no check, so an empty memo or period can be posted. It's a site bug as well as a demo state. Proposed: `Field`'s error on Done, and the draft kept.
@@ -144,5 +144,5 @@ Off-script input doesn't get the scoped reply here. A wait stays open until it's
 - Three states the maps miss come from the components themselves: a stop before a whole answer, an off-script reply with no starter left, and an entry posted with empty fields.
 - Two come from this week's library work: Recording's cut rows are controls at phone width (#227), and the nudge dot must survive forced colours, as `StatusDot` does.
 - Four are page-level and need a build decision: prerendering and the no-JavaScript page, the Storybook-link test, the bar's width, and an error boundary per scene.
-- Finding 1 (reduced motion in a driven scene) changes the most states, so settle it first.
+- Finding 1 (reduced motion in a driven scene) is settled: the acts stay, and the results land whole.
 - Next methods: **Build brief (spec-first)**, then **Break into bricks**.

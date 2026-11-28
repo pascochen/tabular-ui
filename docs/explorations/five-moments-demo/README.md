@@ -12,7 +12,7 @@ Still to run: **Build brief (spec-first)** and **Break into bricks**. Then **Qui
 
 ## Read the decisions first
 
-[`decisions.md`](decisions.md) holds the decisions that apply to every moment, and **it overrides the maps where they disagree**. It covers the nudge mark (a still ink dot, never a pulse), reduced motion (the rest frame at once), run timing (whole parts, 5s or less), Edit entry, and the pre-build checks with their results. Three of those decisions reverse ones made earlier in the maps, after the site's own rules were found: `docs/site.md` §6 and the Motion page.
+[`decisions.md`](decisions.md) holds the decisions that apply to every moment, and **it overrides the maps where they disagree**. It covers the nudge mark (a still ink dot, never a pulse), reduced motion (the acts stay, and each result lands whole), run timing (whole parts, 5s or less), Edit entry, and the pre-build checks with their results. Three of those decisions reverse ones made earlier in the maps, after the site's own rules were found: `docs/site.md` §6 and the Motion page.
 
 ## The page
 
@@ -25,7 +25,7 @@ Still to run: **Build brief (spec-first)** and **Break into bricks**. Then **Qui
 
 ## What is still open
 
-- The ten findings at the end of [`state-inventory.md`](state-inventory.md). The first, what reduced motion means in a scene the visitor drives, changes the most states.
+- Nine of the ten findings at the end of [`state-inventory.md`](state-inventory.md). The first, reduced motion in a scene the visitor drives, was settled on 2026-11-28.
 - `AttachmentRow`'s "the file name is the link" appears in no scene ([`showing.md`](showing.md), R5).
 - Waiting's keyboard path after each new turn passes on reading the code. Confirm it in the built demo.
 - Replacing `apps/demo`: its URL, the site's links to it, the Kasane data and `og.png` ([`interview.md`](interview.md), open item 8).
