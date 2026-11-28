@@ -62,7 +62,9 @@ type FocusTarget = 'post' | 'edit' | 'period' | 'replay' | null;
  *   nothing reached the books.
  * - **Edit entry** turns the period and memo into fields; Done returns to the
  *   proposal with the change, still waiting. The amount stays read-only: it is
- *   the duplicate's, from data.
+ *   the duplicate's, from data. Done with a field empty keeps the form open,
+ *   marks each empty field with its `Field` error and focuses the first
+ *   (owner, 2026-11-28): until then the entry posted with no memo or period.
  * - **Replay** then plays the run from the question back to the waiting proposal.
  *
  * Each outcome is announced once, and focus moves to the control that replaces
@@ -86,10 +88,13 @@ function Proposal({ fixed }: { fixed?: 'waiting' | 'posted' }) {
   const [outcome, setOutcome] = useState<Outcome>(fixed ?? 'waiting');
   const [entry, setEntry] = useState(defaults);
   const [draft, setDraft] = useState(defaults);
+  // Set when Done finds a field empty. Each error shows while its field is still empty.
+  const [checked, setChecked] = useState(false);
   const [focusTarget, setFocusTarget] = useState<FocusTarget>(null);
 
   const postRef = useRef<HTMLButtonElement>(null);
   const editRef = useRef<HTMLButtonElement>(null);
+  const memoRef = useRef<HTMLInputElement>(null);
   const periodRef = useRef<HTMLInputElement>(null);
   const replayRef = useRef<HTMLDivElement>(null);
 
@@ -110,6 +115,7 @@ function Proposal({ fixed }: { fixed?: 'waiting' | 'posted' }) {
     setOutcome('waiting');
     setEntry(defaults);
     setDraft(defaults);
+    setChecked(false);
     setFocusTarget(null);
     play(() => {
       if (live) setFocusTarget('post');
@@ -121,6 +127,24 @@ function Proposal({ fixed }: { fixed?: 'waiting' | 'posted' }) {
   const authorship =
     outcome === 'posted' ? 'AI · Posted' : outcome === 'declined' ? 'AI · Not posted' : 'AI · Awaiting review';
   const meta = outcome === 'posted' ? 'posted by you' : outcome === 'declined' ? 'declined by you' : undefined;
+
+  const memoMissing = checked && !draft.memo.trim();
+  const periodMissing = checked && !draft.period.trim();
+  const done = () => {
+    const memo = draft.memo.trim();
+    const period = draft.period.trim();
+    if (!memo || !period) {
+      // The form stays, with what was typed. Focus moves here rather than through
+      // focusTarget: Edit entry already set it to 'period', so setting it again would not refocus.
+      setChecked(true);
+      (memo ? periodRef : memoRef).current?.focus();
+      return;
+    }
+    setEntry({ memo, period });
+    setChecked(false);
+    setOutcome('waiting');
+    setFocusTarget('edit');
+  };
 
   return (
     <div ref={ref} className="flex flex-1 flex-col gap-[var(--gap-group)]">
@@ -147,16 +171,17 @@ function Proposal({ fixed }: { fixed?: 'waiting' | 'posted' }) {
                   </p>
                   {outcome === 'editing' ? (
                     <div className="flex flex-col gap-[var(--gap-field)] pt-1">
-                      <Field label="Memo">
+                      <Field label="Memo" error={memoMissing ? 'Enter a memo.' : undefined}>
                         {(p) => (
                           <Input
                             {...p}
+                            ref={memoRef}
                             value={draft.memo}
                             onChange={(e) => setDraft({ ...draft, memo: e.target.value })}
                           />
                         )}
                       </Field>
-                      <Field label="Period">
+                      <Field label="Period" error={periodMissing ? 'Enter a period, like 2026-10.' : undefined}>
                         {(p) => (
                           <Input
                             {...p}
@@ -176,20 +201,14 @@ function Proposal({ fixed }: { fixed?: 'waiting' | 'posted' }) {
                           variant="ghost"
                           onClick={() => {
                             setDraft(entry);
+                            setChecked(false);
                             setOutcome('waiting');
                             setFocusTarget('edit');
                           }}
                         >
                           Cancel
                         </Button>
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            setEntry(draft);
-                            setOutcome('waiting');
-                            setFocusTarget('edit');
-                          }}
-                        >
+                        <Button size="sm" onClick={done}>
                           Done
                         </Button>
                       </div>

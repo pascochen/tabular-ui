@@ -261,6 +261,64 @@ test.describe('the Agent block card', () => {
     await expect(block(page).getByText('AI · Awaiting review')).toBeVisible();
     await expect(block(page).getByRole('button', { name: 'Edit entry' })).toBeFocused();
   });
+
+  // Until 2026-11-28 Done took an empty memo or period, and Post entry then posted it.
+  for (const [label, error, kept] of [
+    ['Memo', 'Enter a memo.', '   '],
+    ['Period', 'Enter a period, like 2026-10.', ''],
+  ] as const) {
+    test(`Done with no ${label.toLowerCase()} keeps the form open, says what's missing, and posts nothing`, async ({
+      page,
+    }) => {
+      await openCard(page);
+      await block(page).getByRole('button', { name: 'Edit entry' }).click();
+      const field = block(page).getByLabel(label);
+      await field.fill(kept);
+      await block(page).getByRole('button', { name: 'Done' }).click();
+
+      // The form stays, with what was typed, and the error is the field's own.
+      await expect(block(page).getByRole('button', { name: 'Done' })).toBeVisible();
+      await expect(field).toHaveValue(kept);
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(field).toHaveAccessibleDescription(error);
+      await expect(block(page).getByText(error, { exact: true })).toBeVisible();
+      await expect(field).toBeFocused();
+      // Only the empty field is marked.
+      const other = block(page).getByLabel(label === 'Memo' ? 'Period' : 'Memo');
+      await expect(other).not.toHaveAttribute('aria-invalid', 'true');
+
+      // Nothing is posted, and nothing can be: Post entry waits behind the form.
+      await expect(block(page).getByText('AI · Awaiting review')).toBeVisible();
+      await expect(block(page).getByRole('button', { name: 'Post entry' })).toHaveCount(0);
+      await expect(block(page).getByText(journalId)).toHaveCount(0);
+
+      // The error clears once the field has text, and Done then returns to the proposal.
+      await field.fill(label === 'Memo' ? 'Reverse the duplicate MFL invoice' : '2026-11');
+      await expect(field).not.toHaveAttribute('aria-invalid', 'true');
+      await expect(block(page).getByText(error, { exact: true })).toHaveCount(0);
+      await block(page).getByRole('button', { name: 'Done' }).click();
+      await expect(block(page).getByRole('button', { name: 'Edit entry' })).toBeFocused();
+    });
+  }
+
+  test('Done with both fields empty focuses the first, and Cancel restores the entry', async ({ page }) => {
+    await openCard(page);
+    await block(page).getByRole('button', { name: 'Edit entry' }).click();
+    await block(page).getByLabel('Memo').fill('');
+    await block(page).getByLabel('Period').fill('');
+    await block(page).getByRole('button', { name: 'Done' }).click();
+    await expect(block(page).getByLabel('Memo')).toBeFocused();
+    await expect(block(page).getByLabel('Memo')).toHaveAccessibleDescription('Enter a memo.');
+    await expect(block(page).getByLabel('Period')).toHaveAccessibleDescription('Enter a period, like 2026-10.');
+
+    await block(page).getByRole('button', { name: 'Cancel' }).click();
+    await expect(block(page).getByRole('button', { name: 'Edit entry' })).toBeFocused();
+    await expect(block(page).getByText('Reverse the duplicate payment')).toBeVisible();
+    await expect(block(page).getByText('period 2026-10')).toBeVisible();
+    // Opened again, the form starts clean.
+    await block(page).getByRole('button', { name: 'Edit entry' }).click();
+    await expect(block(page).getByLabel('Memo')).not.toHaveAttribute('aria-invalid', 'true');
+  });
 });
 
 test.describe('the Tool card', () => {
