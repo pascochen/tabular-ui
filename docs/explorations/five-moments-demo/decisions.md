@@ -39,6 +39,15 @@ Items 6 to 14 settle findings 2 to 10 in [`state-inventory.md`](state-inventory.
    *Why:* the five stay a timeline. A `Select` would hide that, and numbered tabs would be a new pattern. Each scene's "Next: …" also moves the visitor on.
 14. **An error boundary per scene.** A build rule: a scene that fails says "This moment didn't load. Reload the page to try it again." in its own area, and the bar and the other four scenes keep working.
 
+## Settled with the owner, 2026-11-28, for the build brief
+
+15. **The route is `/moments`.** `tabularui.com/moments`, with `#asking` to `#recording` for the moments.
+16. **Name tags are always shown, and quiet.** A one-line tag above each component: mono, `--text-xs`, secondary text, with ↗, linking to its Storybook Docs page in a new tab. This settles the interview's open item 4.
+17. **Waiting's question: October, or reopen September.** "September is closed. Where should the reversal go?", with "Post it in October" and "Reopen September". Every answer leads to a proposal, and only its period differs (2026-10 or 2026-09). Skip and Choose for me pick October. This replaces Waiting R4's no-proposal branch, which disagreed with the site's proposal: it posts in October while September stays closed.
+18. **Asking's three questions:** "Did we pay any supplier invoice twice?", "Explain the H1 operating profit gap" and "Which files can you read?". All three answers come from `kasane.json` as it is.
+
+The brief also corrects two maps against the data, with no call needed. Thinking reads three files, "Read 2 of 3 files", as Recording's log and the site's Tool card do. Showing's tree puts the payments (`PAY-KUS-2608-0002`, `-0003`) in the middle and the entries at the leaves. See [`build-brief.md`](build-brief.md).
+
 ## Pre-build checks, run 2026-11-27
 
 Storybook (port 6006) and the site's dev server (5174), driven by one-off Playwright scripts in Chromium at 375×812 (not kept), plus reading the code.

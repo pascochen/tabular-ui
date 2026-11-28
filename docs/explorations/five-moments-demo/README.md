@@ -8,7 +8,9 @@ Methods from the UX + AI library (Ileana Marcut) were run in this order, with he
 2. **Full flow mapper**, one map per moment: [`asking.md`](asking.md), [`thinking.md`](thinking.md), [`showing.md`](showing.md), [`waiting.md`](waiting.md), [`recording.md`](recording.md)
 3. **State inventory**, the page and all five scenes, with ten findings, all settled on 2026-11-28: [`state-inventory.md`](state-inventory.md)
 
-Still to run: **Build brief (spec-first)** and **Break into bricks**. Then **Quick clarity check** and **Heuristic critique** on a working draft.
+4. **Build brief (spec-first)**: the page to build, with every string and figure, the data model and the definition of done: [`build-brief.md`](build-brief.md)
+
+Still to run: **Break into bricks**. Then **Quick clarity check** and **Heuristic critique** on a working draft.
 
 ## Read the decisions first
 
