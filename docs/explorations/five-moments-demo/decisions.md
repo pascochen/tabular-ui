@@ -17,6 +17,17 @@ These override anything in the per-moment flow maps that says otherwise.
 4. **Edit entry (Waiting R6 flag): put it back, as the site already decided it (2026-10-26, owner).** Edit entry turns the entry's period and memo into `Field` and `Input`, with Done and Cancel. Done returns to the proposal, still waiting for Post. The amount stays read-only, with a line saying why: it's the duplicate's, from the data. Focus goes to the period field on Edit, and back to Edit entry on Done or Cancel. Source: `docs/site.md` (the Agent block card) and `Proposal` in `apps/site/src/specimens.tsx`. The site's proposal also writes a `RunLogRow` under it on Post or Don't post (`passed` or `skipped`), which hands Waiting on to Recording.
 5. **What the demo claims (Waiting R9 flag): there's no conflict.** The site already shows Post entry live on the Agent block card and Send summary live on the Confirmation card, both approved by the owner on 2026-10-28. "The agent changes nothing" governs conversation copy and Thinking's wording ("reads", not "actions"). It doesn't stop the library's waits from being shown. The demo matches the site.
 
+## Settled with the owner, 2026-11-28, from the state inventory
+
+These settle findings 2 to 4 in [`state-inventory.md`](state-inventory.md). Finding 1 sharpened item 2 above.
+
+6. **A stop before the answer: the working line becomes "Stopped", in place.** Answers arrive whole (item 3), so in Asking a stop always lands before the answer. The agent's turn stays, and its "Working…" line turns into "Stopped": neutral, with no spinner. Replay appears, and focus returns to the field. This replaces Asking decision 6's "the partial answer stays", which assumed streaming.
+   *Why:* it's the treatment Thinking decision 7 gives a stopped read (`Tool`'s `stopped` status), so a stop reads the same in every scene. The turn stays, so the thread still records that the agent was stopped.
+7. **Off-script in Asking: the reply points to Replay.** `ChatStarter` shows only while the thread is empty, so after any send its questions are gone. The scoped reply says "This demo answers the three suggested questions. Replay to pick one." The dot goes to Replay, which brings the starter back. This replaces Asking decision 1's "the nudge returns to the first suggestion".
+   *Why:* it uses only what exists. A reply that lists the questions as buttons would be a new pattern, a reply with suggested follow-ups, which nothing in `docs/components.md` has.
+8. **Edit entry with an empty field: an error under it.** Done stays enabled. Pressing it with the memo or the period empty keeps the form open, shows `Field`'s error with its warning icon ("Enter a memo." / "Enter a period, like 2026-10."), keeps what was typed, and moves focus to the first empty field. In Waiting and Recording alike.
+   *Why:* the site's `Proposal` (`apps/site/src/specimens.tsx`) sets the entry from the draft with no check, so an empty memo or period is posted. A disabled Done wouldn't say why it's off, and restoring the old value would undo the visitor's edit without a word. **The site has the same bug,** and it's fixed on the site, not here.
+
 ## Pre-build checks, run 2026-11-27
 
 Storybook (port 6006) and the site's dev server (5174), driven by one-off Playwright scripts in Chromium at 375×812 (not kept), plus reading the code.

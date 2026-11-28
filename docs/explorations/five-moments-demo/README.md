@@ -25,7 +25,8 @@ Still to run: **Build brief (spec-first)** and **Break into bricks**. Then **Qui
 
 ## What is still open
 
-- Nine of the ten findings at the end of [`state-inventory.md`](state-inventory.md). The first, reduced motion in a scene the visitor drives, was settled on 2026-11-28.
+- Findings 5 to 10 at the end of [`state-inventory.md`](state-inventory.md). Findings 1 to 4 were settled on 2026-11-28.
+- The site's Edit entry posts an empty memo or period (`decisions.md` item 8). It's fixed on the site, not in these notes.
 - `AttachmentRow`'s "the file name is the link" appears in no scene ([`showing.md`](showing.md), R5).
 - Waiting's keyboard path after each new turn passes on reading the code. Confirm it in the built demo.
 - Replacing `apps/demo`: its URL, the site's links to it, the Kasane data and `og.png` ([`interview.md`](interview.md), open item 8).
