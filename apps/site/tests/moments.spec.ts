@@ -225,9 +225,9 @@ test.describe('the scene frame', () => {
 
 test.describe('the footer', () => {
   test('is hidden until the scene is done, and showing it moves nothing', async ({ page }) => {
-    await open(page, '/moments#showing');
+    await open(page, '/moments#recording');
     const box = () =>
-      scene(page, 'showing').evaluate((el) => {
+      scene(page, 'recording').evaluate((el) => {
         // Against the scene's own top: pressing Run may scroll the page.
         const top = el.getBoundingClientRect().top;
         const frame = el.querySelector('[data-slot="scene-frame"]')!.getBoundingClientRect();
@@ -239,17 +239,20 @@ test.describe('the footer', () => {
           scene: (el as HTMLElement).offsetHeight,
         };
       });
-    await expect(footer(page, 'showing').getByRole('button')).toHaveCount(0);
+    await expect(footer(page, 'recording').getByRole('button')).toHaveCount(0);
     const before = await box();
-    await runButton(page, 'showing').click();
-    await expect(footer(page, 'showing').getByRole('button', { name: 'Replay Showing' })).toBeVisible();
-    await expect(footer(page, 'showing').getByRole('button', { name: 'Next: Waiting' })).toBeVisible();
+    await runButton(page, 'recording').click();
+    await expect(footer(page, 'recording').getByRole('button', { name: 'Replay Recording' })).toBeVisible();
+    await expect(footer(page, 'recording').getByRole('button', { name: 'Start again: Asking' })).toBeVisible();
     expect(await box()).toEqual(before);
   });
 
   test('“Next: Waiting” moves the bar and focuses its tab', async ({ page }) => {
     await open(page, '/moments#showing');
-    await runButton(page, 'showing').click();
+    const s = scene(page, 'showing');
+    await s.getByRole('button', { name: 'Expand Overpaid $48,216.40' }).click();
+    await s.getByRole('button', { name: 'Expand PAY-KUS-2608-0003' }).click();
+    await s.getByRole('button', { name: /^API-KUS-2607-00011/ }).click();
     await footer(page, 'showing').getByRole('button', { name: 'Next: Waiting' }).click();
     await expect(tab(page, 'Waiting')).toHaveAttribute('aria-selected', 'true');
     await expect(tab(page, 'Waiting')).toBeFocused();
@@ -265,22 +268,22 @@ test.describe('the footer', () => {
   });
 
   test('Replay goes back to the first frame, with focus on the first control', async ({ page }) => {
-    await open(page, '/moments#showing');
-    await runButton(page, 'showing').click();
-    await expect(scene(page, 'showing').getByText(answer)).toBeVisible();
-    await footer(page, 'showing').getByRole('button', { name: 'Replay Showing' }).click();
-    await expect(scene(page, 'showing').getByText(answer)).toHaveCount(0);
-    await expect(runButton(page, 'showing')).toBeEnabled();
-    await expect(runButton(page, 'showing')).toBeFocused();
-    await expect(footer(page, 'showing').getByRole('button')).toHaveCount(0);
+    await open(page, '/moments#recording');
+    await runButton(page, 'recording').click();
+    await expect(scene(page, 'recording').getByText(answer)).toBeVisible();
+    await footer(page, 'recording').getByRole('button', { name: 'Replay Recording' }).click();
+    await expect(scene(page, 'recording').getByText(answer)).toHaveCount(0);
+    await expect(runButton(page, 'recording')).toBeEnabled();
+    await expect(runButton(page, 'recording')).toBeFocused();
+    await expect(footer(page, 'recording').getByRole('button')).toHaveCount(0);
   });
 
   test('a scene keeps its state while another moment is on show', async ({ page }) => {
-    await open(page, '/moments#showing');
-    await runButton(page, 'showing').click();
+    await open(page, '/moments#recording');
+    await runButton(page, 'recording').click();
     await tab(page, 'Asking').click();
-    await tab(page, 'Showing').click();
-    await expect(scene(page, 'showing').getByText(answer)).toBeVisible();
+    await tab(page, 'Recording').click();
+    await expect(scene(page, 'recording').getByText(answer)).toBeVisible();
   });
 });
 
@@ -292,10 +295,10 @@ test.describe('a scene that fails', () => {
     await expect(panel(page).getByRole('alert')).toHaveText(
       'This moment didn’t load. Reload the page to try it again.',
     );
-    await tab(page, 'Showing').click();
+    await tab(page, 'Recording').click();
     await expect(panel(page).getByRole('alert')).toHaveCount(0);
-    await runButton(page, 'showing').click();
-    await expect(scene(page, 'showing').getByText(answer)).toBeVisible();
+    await runButton(page, 'recording').click();
+    await expect(scene(page, 'recording').getByText(answer)).toBeVisible();
   });
 });
 
@@ -355,12 +358,12 @@ test.describe('the nudge dot', () => {
   });
 
   test('marks the next act, describes it, isn’t live, and doesn’t move', async ({ page }) => {
-    await open(page, '/moments#showing');
-    const s = scene(page, 'showing');
+    await open(page, '/moments#recording');
+    const s = scene(page, 'recording');
     const dot = s.locator('[data-slot="nudge-dot"]');
     await expect(dot).toHaveCount(1);
     // The step is the control's description, so it's read when the visitor reaches Run.
-    await expect(runButton(page, 'showing')).toHaveAccessibleDescription('Next: run the agent');
+    await expect(runButton(page, 'recording')).toHaveAccessibleDescription('Next: run the agent');
     const facts = await dot.evaluate((el) => {
       const style = getComputedStyle(el);
       const box = el.getBoundingClientRect();
@@ -390,9 +393,9 @@ test.describe('the nudge dot', () => {
     expect(facts.hidden).toBe('true');
     expect(facts.focusable).toBe(false);
 
-    await runButton(page, 'showing').click();
+    await runButton(page, 'recording').click();
     await expect(dot).toHaveCount(0);
-    await expect(runButton(page, 'showing')).toHaveAccessibleDescription('');
+    await expect(runButton(page, 'recording')).toHaveAccessibleDescription('');
   });
 
   test('keeps its mark in forced colours', async ({ page }) => {
@@ -416,10 +419,10 @@ test.describe('a run', () => {
   test('its parts arrive at their times, on the scene’s clock', async ({ page }) => {
     await asAVisitor(page);
     await page.clock.install();
-    await open(page, '/moments#showing');
+    await open(page, '/moments#recording');
     await stopTheClock(page);
-    const s = scene(page, 'showing');
-    await runButton(page, 'showing').click();
+    const s = scene(page, 'recording');
+    await runButton(page, 'recording').click();
     // 0ms: the agent's turn, working, and Send has become Stop.
     await expect(s.getByRole('log').getByText('Working…')).toBeVisible();
     await expect(s.getByRole('button', { name: 'Stop responding' })).toBeVisible();
@@ -429,26 +432,26 @@ test.describe('a run', () => {
     await page.clock.runFor(1);
     await expect(s.getByText(answer)).toBeVisible();
     await expect(s.getByRole('button', { name: 'Stop responding' })).toBeVisible();
-    await expect(footer(page, 'showing').getByRole('button')).toHaveCount(0);
+    await expect(footer(page, 'recording').getByRole('button')).toHaveCount(0);
     // 2000ms: the end. Stop is gone, and the footer shows.
     await page.clock.runFor(800);
     await expect(s.getByRole('button', { name: 'Stop responding' })).toHaveCount(0);
-    await expect(footer(page, 'showing').getByRole('button', { name: 'Replay Showing' })).toBeVisible();
+    await expect(footer(page, 'recording').getByRole('button', { name: 'Replay Recording' })).toBeVisible();
   });
 
   test('Stop holds what has arrived, and the footer shows', async ({ page }) => {
     await asAVisitor(page);
     await page.clock.install();
-    await open(page, '/moments#showing');
+    await open(page, '/moments#recording');
     await stopTheClock(page);
-    const s = scene(page, 'showing');
-    await runButton(page, 'showing').click();
+    const s = scene(page, 'recording');
+    await runButton(page, 'recording').click();
     await page.clock.runFor(600);
     await s.getByRole('button', { name: 'Stop responding' }).click();
     await expect(s.getByRole('log').getByText('Stopped', { exact: true })).toBeVisible();
     await page.clock.runFor(5000);
     await expect(s.getByText(answer)).toHaveCount(0);
-    await expect(footer(page, 'showing').getByRole('button', { name: 'Replay Showing' })).toBeVisible();
+    await expect(footer(page, 'recording').getByRole('button', { name: 'Replay Recording' })).toBeVisible();
   });
 
   for (const how of ['reduced motion', 'an automated browser'] as const) {
@@ -458,28 +461,28 @@ test.describe('a run', () => {
         await page.emulateMedia({ reducedMotion: 'reduce' });
       }
       await page.clock.install();
-      await open(page, '/moments#showing');
+      await open(page, '/moments#recording');
       await stopTheClock(page);
-      await runButton(page, 'showing').click();
+      await runButton(page, 'recording').click();
       // The clock never moves: nothing here waited for a timer.
-      await expect(scene(page, 'showing').getByText(answer)).toBeVisible();
-      await expect(footer(page, 'showing').getByRole('button', { name: 'Replay Showing' })).toBeVisible();
+      await expect(scene(page, 'recording').getByText(answer)).toBeVisible();
+      await expect(footer(page, 'recording').getByRole('button', { name: 'Replay Recording' })).toBeVisible();
     });
   }
 
   test('a second press starts nothing', async ({ page }) => {
     await asAVisitor(page);
     await page.clock.install();
-    await open(page, '/moments#showing');
+    await open(page, '/moments#recording');
     await stopTheClock(page);
-    const s = scene(page, 'showing');
-    await runButton(page, 'showing').dblclick();
+    const s = scene(page, 'recording');
+    await runButton(page, 'recording').dblclick();
     await page.clock.runFor(600);
     // Locked, not removed: it keeps focus, and Enter on it does nothing. A press
     // that got through would restart the clock and push the answer to 1800ms.
-    await runButton(page, 'showing').focus();
+    await runButton(page, 'recording').focus();
     await page.keyboard.press('Enter');
-    await expect(runButton(page, 'showing')).toBeFocused();
+    await expect(runButton(page, 'recording')).toBeFocused();
     await page.clock.runFor(600);
     await expect(s.getByText(answer)).toBeVisible();
     await expect(s.getByRole('log').locator('[data-slot="agent-block"]')).toHaveCount(1);
@@ -824,5 +827,297 @@ test.describe('Thinking', () => {
     await expect(
       log(page, 'thinking').getByText('This demo answers one question. Replay to see it again.', { exact: true }),
     ).toBeVisible();
+  });
+});
+
+const showing = (page: Page) => scene(page, 'showing');
+const mark = (page: Page, n: 1 | 2) => showing(page).getByRole('button', { name: new RegExp(`^Source ${n}: `) });
+const tree = (page: Page) => showing(page).locator('[data-slot="lineage-tree"]');
+const caret = (page: Page, name: string) => tree(page).getByRole('button', { name: `Expand ${name}` });
+const kasaneData = JSON.parse(readFileSync(fileURLToPath(new URL('../data/kasane.json', import.meta.url)), 'utf8')) as {
+  duplicatePayment: { pairs: { payment: string; entry: string }[]; entries: string[] };
+};
+const pairs = kasaneData.duplicatePayment.pairs;
+const overpaid = 'Overpaid $48,216.40';
+
+test.describe('Showing', () => {
+  test('its first frame: the cited answer, the folded tree and the sources, with the dot on mark 1', async ({
+    page,
+  }) => {
+    await open(page, '/moments#showing');
+    const l = log(page, 'showing');
+    await expect(l).toContainText('Yes. Invoice MFL-58821 was entered twice');
+    await expect(mark(page, 1)).toHaveAccessibleName('Source 1: supplier_invoices_fy2026_h1.csv');
+    await expect(mark(page, 2)).toHaveAccessibleName('Source 2: supplier_payments_fy2026_h1.csv');
+    // Folded: the root alone, with no status on it.
+    await expect(tree(page).getByRole('listitem')).toHaveCount(1);
+    await expect(caret(page, overpaid)).toBeVisible();
+    await expect(l).toContainText('Invoices after September: the supplier file covers H1.');
+    await expect(l).toContainText('bank_export_kjp_2026-09.csv: it has no header row.');
+    expect(await dotOn(page, 'showing')).toEqual({
+      control: 'Source 1: supplier_invoices_fy2026_h1.csv',
+      step: 'Next: open the source',
+    });
+    for (const name of ['InlineCitation', 'LineageTree', 'Sources', 'AttachmentRow']) {
+      await expect(l.getByRole('link', { name: `${name} in Storybook` })).toHaveCount(1);
+    }
+  });
+
+  test('the tree pairs each payment with the entry kasane.json says it settles', async ({ page }) => {
+    await open(page, '/moments#showing');
+    await caret(page, overpaid).click();
+    for (const { payment } of pairs) await caret(page, payment).click();
+    for (const { payment, entry } of pairs) {
+      // The payment's own row, then its own list: not an ancestor's, which holds both.
+      const children = tree(page).locator(`li:has(> div > button[aria-label="Collapse ${payment}"]) > ul`);
+      await expect(children.getByRole('button', { name: new RegExp(`^${entry}`) })).toHaveCount(1);
+    }
+  });
+
+  test.describe('a copy of the answer', () => {
+    test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
+    test('leaves out the marks’ numbers', async ({ page }) => {
+      await open(page, '/moments#showing');
+      await showing(page)
+        .getByRole('log')
+        .locator('p')
+        .first()
+        .evaluate((p) => {
+          const range = document.createRange();
+          range.selectNodeContents(p);
+          getSelection()!.removeAllRanges();
+          getSelection()!.addRange(range);
+        });
+      await page.keyboard.press('ControlOrMeta+c');
+      const copied = await page.evaluate(() => navigator.clipboard.readText());
+      // The marks' own spaces may come along (decisions.md, check 1); their numbers may not.
+      const plain = copied
+        .replace(/\s+/g, ' ')
+        .replace(/ ([,.])/g, '$1')
+        .trim();
+      expect(plain).toBe('Yes. Invoice MFL-58821 was entered twice and paid twice, $48,216.40 each time.');
+    });
+  });
+
+  test('the dot follows the four acts down to the entry, then Replay and Next show', async ({ page }) => {
+    await open(page, '/moments#showing');
+    await mark(page, 1).click();
+    await expect(page.getByRole('dialog')).toContainText('API-KUS-2607-00007 and API-KUS-2607-00011');
+    expect(await dotOn(page, 'showing')).toEqual({ control: `Expand ${overpaid}`, step: 'Next: trace the amount' });
+    // Escape closes the popover back to its mark.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(mark(page, 1)).toBeFocused();
+    await caret(page, overpaid).click();
+    expect(await dotOn(page, 'showing')).toEqual({
+      control: `Expand ${pairs[1].payment}`,
+      step: 'Next: open the second payment',
+    });
+    await expect(footer(page, 'showing').getByRole('button')).toHaveCount(0);
+    await caret(page, pairs[1].payment).click();
+    const entry = tree(page).getByRole('button', { name: new RegExp(`^${pairs[1].entry}`) });
+    expect((await dotOn(page, 'showing'))?.step).toBe('Next: select the entry');
+    expect((await dotOn(page, 'showing'))?.control).toMatch(new RegExp(`^${pairs[1].entry}`));
+    await entry.click();
+    await expect(entry).toHaveAttribute('aria-current', 'true');
+    expect(await dotOn(page, 'showing')).toBeNull();
+    await expect(replay(page, 'showing', 'Showing')).toBeVisible();
+    await expect(footer(page, 'showing').getByRole('button', { name: 'Next: Waiting' })).toBeVisible();
+  });
+
+  test('out of order, the dot goes to the first step still undone', async ({ page }) => {
+    await open(page, '/moments#showing');
+    await caret(page, overpaid).click();
+    expect((await dotOn(page, 'showing'))?.step).toBe('Next: open the source');
+    await mark(page, 1).click();
+    await page.keyboard.press('Escape');
+    expect(await dotOn(page, 'showing')).toEqual({
+      control: `Expand ${pairs[1].payment}`,
+      step: 'Next: open the second payment',
+    });
+  });
+
+  test('Replay folds the tree, clears the entry and puts focus on mark 1', async ({ page }) => {
+    await open(page, '/moments#showing');
+    await caret(page, overpaid).click();
+    await caret(page, pairs[1].payment).click();
+    await tree(page)
+      .getByRole('button', { name: new RegExp(`^${pairs[1].entry}`) })
+      .click();
+    await replay(page, 'showing', 'Showing').click();
+    await expect(mark(page, 1)).toBeFocused();
+    await expect(tree(page).getByRole('listitem')).toHaveCount(1);
+    await expect(tree(page).locator('[aria-current]')).toHaveCount(0);
+  });
+
+  test('typed text gets the scoped reply', async ({ page }) => {
+    await open(page, '/moments#showing');
+    await field(page, 'showing').fill('And the third invoice?');
+    await page.keyboard.press('Enter');
+    await expect(
+      log(page, 'showing').getByText('This demo answers one question. Replay to see it again.', { exact: true }),
+    ).toBeVisible();
+  });
+});
+
+const waiting = (page: Page) => scene(page, 'waiting');
+const blocks = (page: Page) => log(page, 'waiting').locator('[data-slot="agent-block"]');
+const option = (page: Page, name: string) =>
+  waiting(page)
+    .locator('[data-slot="question"]')
+    .getByRole('button', { name: new RegExp(`^${name}`) });
+
+/** Each answer, its label, its line and the proposal's period (build-brief.md §3.4). */
+const waitingAnswers = [
+  ['Post it in October', 'AI · Answered', 'Answered by you: Post it in October.', '2026-10'],
+  ['Reopen September', 'AI · Answered', 'Answered by you: Reopen September.', '2026-09'],
+  ['Skip', 'AI · Skipped', 'Skipped by you. I’ll post it in October.', '2026-10'],
+  ['Choose for me', 'AI · Decided', 'I chose October: September’s close stays as signed off.', '2026-10'],
+] as const;
+
+/** Answers, then waits for the proposal: in an automated browser it lands at once. */
+async function toProposal(page: Page, answer = 'Post it in October') {
+  await option(page, answer).click();
+  await expect(waiting(page).getByRole('button', { name: 'Post entry' })).toBeVisible();
+}
+
+test.describe('Waiting', () => {
+  test('its first frame: the question waits, with the dot on it as a whole', async ({ page }) => {
+    await open(page, '/moments#waiting');
+    await expect(blocks(page).first()).toContainText('AI · Awaiting your answer');
+    await expect(blocks(page).first()).toContainText(
+      'I found the duplicate: MFL-58821 was paid twice, $48,216.40 each time.',
+    );
+    await expect(blocks(page).first()).toContainText('September is closed. Where should the reversal go?');
+    await expect(blocks(page).first()).toContainText('The open period. September’s close stays as it is.');
+    await expect(blocks(page).first()).toContainText('The correction stays inside H1. September’s close is redone.');
+    for (const name of ['Post it in October', 'Reopen September', 'Skip', 'Choose for me'])
+      await expect(option(page, name)).toBeEnabled();
+    const dot = waiting(page).locator('[data-slot="nudge-dot"]');
+    await expect(dot).toHaveCount(1);
+    // On the question, not inside an option.
+    expect(await dot.evaluate((el) => el.closest('button'))).toBeNull();
+    await expect(option(page, 'Post it in October')).toHaveAccessibleDescription(/Next: answer the agent/);
+  });
+
+  for (const [answer, label, line, period] of waitingAnswers) {
+    test(`“${answer}”: ${label}, its line, and a proposal for ${period}`, async ({ page }) => {
+      await open(page, '/moments#waiting');
+      await toProposal(page, answer);
+      await expect(blocks(page).first()).toContainText(label);
+      await expect(blocks(page).first().getByText(line, { exact: true })).toBeFocused();
+      await expect(waiting(page).locator('[data-slot="proposal-entry"]')).toContainText(`period ${period}`);
+    });
+  }
+
+  test('“Working…” for 1000ms, then the proposal, with the dot on its actions', async ({ page }) => {
+    await asAVisitor(page);
+    await page.clock.install();
+    await open(page, '/moments#waiting');
+    await stopTheClock(page);
+    await option(page, 'Post it in October').click();
+    await expect(log(page, 'waiting').getByText('Working…')).toBeVisible();
+    await page.clock.runFor(999);
+    await expect(waiting(page).getByRole('button', { name: 'Post entry' })).toHaveCount(0);
+    await page.clock.runFor(1);
+    await expect(waiting(page).getByRole('button', { name: 'Post entry' })).toBeVisible();
+    expect(await dotOn(page, 'waiting')).toEqual({ control: 'Don’t post', step: 'Next: review the entry' });
+  });
+
+  for (const [press, label, meta] of [
+    ['Post entry', 'AI · Posted', 'posted by you'],
+    ['Don’t post', 'AI · Not posted', 'declined by you'],
+  ] as const) {
+    test(`${press}: “${label}”, “${meta}”, focus on the entry, then the request`, async ({ page }) => {
+      await open(page, '/moments#waiting');
+      await toProposal(page);
+      await waiting(page).getByRole('button', { name: press }).click();
+      await expect(blocks(page).nth(1)).toContainText(label);
+      await expect(blocks(page).nth(1)).toContainText(meta);
+      await expect(waiting(page).locator('[data-proposal-actions]')).toHaveCount(0);
+      await expect(waiting(page).locator('[data-slot="proposal-entry"]')).toBeFocused();
+      await expect(blocks(page).nth(2)).toContainText('AI · Awaiting confirmation');
+      expect(await dotOn(page, 'waiting')).toEqual({ control: 'Don’t send', step: 'Next: decide on the request' });
+    });
+  }
+
+  test('Edit entry: focus on Period, an empty memo keeps the form open, Done goes back to Edit entry', async ({
+    page,
+  }) => {
+    await open(page, '/moments#waiting');
+    await toProposal(page);
+    await waiting(page).getByRole('button', { name: 'Edit entry' }).click();
+    const memo = waiting(page).getByRole('textbox', { name: 'Memo' });
+    const period = waiting(page).getByRole('textbox', { name: 'Period' });
+    await expect(period).toBeFocused();
+    await memo.fill('');
+    await waiting(page).getByRole('button', { name: 'Done' }).click();
+    await expect(waiting(page).getByText('Enter a memo.')).toBeVisible();
+    await expect(memo).toBeFocused();
+    await memo.fill('Reverse MFL-58821');
+    await period.fill('2026-11');
+    await waiting(page).getByRole('button', { name: 'Done' }).click();
+    await expect(waiting(page).getByRole('button', { name: 'Edit entry' })).toBeFocused();
+    await expect(waiting(page).locator('[data-slot="proposal-entry"]')).toContainText('period 2026-11');
+  });
+
+  for (const [press, label, line] of [
+    ['Send request', 'AI · Sent', 'Sent once, by you. The next send asks again.'],
+    ['Don’t send', 'AI · Not sent', 'Not sent. The request stays here.'],
+  ] as const) {
+    test(`${press}: “${label}”, its line, and “Next: Recording”`, async ({ page }) => {
+      await open(page, '/moments#waiting');
+      await toProposal(page);
+      await waiting(page).getByRole('button', { name: 'Post entry' }).click();
+      await expect(blocks(page).nth(2)).toContainText('Send a recovery request to Midwest Freight Logistics LLC?');
+      await expect(blocks(page).nth(2)).toContainText('Nothing in the books. One email goes out.');
+      await expect(blocks(page).nth(2)).toContainText('Midwest Freight Logistics LLC, by email. No one else.');
+      await waiting(page).getByRole('button', { name: press }).click();
+      await expect(blocks(page).nth(2)).toContainText(label);
+      await expect(blocks(page).nth(2).getByText(line, { exact: true })).toBeFocused();
+      await expect(footer(page, 'waiting').getByRole('button', { name: 'Next: Recording' })).toBeVisible();
+      expect(await dotOn(page, 'waiting')).toBeNull();
+    });
+  }
+
+  test('typed text never answers the wait: no reply, and the question stays open', async ({ page }) => {
+    await open(page, '/moments#waiting');
+    await field(page, 'waiting').fill('Post it in October');
+    await page.keyboard.press('Enter');
+    await expect(log(page, 'waiting')).toContainText('You:Post it in October');
+    await expect(blocks(page)).toHaveCount(1);
+    await expect(blocks(page).first()).toContainText('AI · Awaiting your answer');
+    await expect(option(page, 'Post it in October')).toBeEnabled();
+  });
+
+  test('by keyboard, each new turn is the next Tab stop, and the thread shows it', async ({ page }) => {
+    await open(page, '/moments#waiting');
+    const inView = (selector: string) =>
+      waiting(page).evaluate((el, sel) => {
+        const box = el
+          .querySelector('[role="log"]')!
+          .closest('[data-slot="message-scroller"], [data-slot="chat-thread"]')!;
+        const view = (box.querySelector('[data-slot="message-scroller-viewport"]') ?? box).getBoundingClientRect();
+        const target = document.activeElement!.closest(sel) ?? document.activeElement!;
+        const t = target.getBoundingClientRect();
+        return t.top >= view.top - 1 && t.bottom <= view.bottom + 1;
+      }, selector);
+    await option(page, 'Post it in October').focus();
+    await page.keyboard.press('Enter');
+    await expect(waiting(page).getByRole('button', { name: 'Post entry' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(waiting(page).getByRole('button', { name: 'Don’t post' })).toBeFocused();
+    expect(await inView('button')).toBe(true);
+    await waiting(page).getByRole('button', { name: 'Post entry' }).focus();
+    await page.keyboard.press('Enter');
+    // Post's buttons are gone: focus is on the outcome, never dropped on the page.
+    await expect(waiting(page).locator('[data-slot="proposal-entry"]')).toBeFocused();
+    await expect(waiting(page).getByRole('button', { name: 'Send request' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    // The next stop is in the request's turn: its tag, then its buttons.
+    expect(
+      await page.evaluate(() => document.activeElement?.closest('[data-slot="agent-block"]')?.textContent ?? ''),
+    ).toContain('Send a recovery request');
+    expect(await inView('a, button')).toBe(true);
   });
 });
