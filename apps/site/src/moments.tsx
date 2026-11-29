@@ -2,9 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'tabular-ui';
 
 import { moments } from './content';
+import { useHydrated } from './lib/run';
 import { Scene } from './scene';
 import { AskingScene } from './scenes/asking';
-import { PlaceholderScene } from './scenes/placeholder';
+import { RecordingScene } from './scenes/recording';
 import { ShowingScene } from './scenes/showing';
 import { ThinkingScene } from './scenes/thinking';
 import { WaitingScene } from './scenes/waiting';
@@ -101,7 +102,24 @@ function reveal(strip: HTMLElement, tab: HTMLElement | null) {
   else if (strip.scrollLeft < end) strip.scrollLeft = end;
 }
 
+/**
+ * Without JavaScript the page is its five first frames, in order, each under its
+ * moment's name, with no bar (brief §5; decisions.md item 11). The prerendered
+ * HTML is the tabbed page, which is what a visitor with JavaScript sees before
+ * hydration too, so nothing jumps when it hydrates. A style that applies only
+ * when scripting is off undoes the tabs: the bar goes, every panel shows, and
+ * each heading, visually hidden beside its tab, is shown. The panels it shows
+ * are readable too: until hydration they carry no `inert` (MomentsBar).
+ */
+const withoutScript = [
+  '[data-moments] [data-slot="moments-strip"] { display: none; }',
+  '[data-moments] [data-pending-hidden] { display: flex !important; }',
+  '[data-moments] [role="tabpanel"] + [role="tabpanel"] { margin-top: var(--site-section-y); }',
+  '[data-moments] [data-moment-heading] { position: static; width: auto; height: auto; margin: 0; padding: 0; overflow: visible; clip: auto; clip-path: none; white-space: normal; }',
+].join(' ');
+
 export function MomentsBar() {
+  const hydrated = useHydrated();
   const [active, select] = useMomentFragment();
   const edges = useStripEdges();
   const strip = useRef<HTMLDivElement | null>(null);
@@ -128,64 +146,81 @@ export function MomentsBar() {
   };
 
   return (
-    <Tabs value={active} onValueChange={(value) => isMoment(String(value)) && select(value as MomentId)}>
-      <div
-        ref={(el) => {
-          strip.current = el;
-          return edges(el);
-        }}
-        onFocus={(e) => {
-          if (e.target.getAttribute('role') === 'tab') reveal(e.currentTarget, e.target);
-        }}
-        data-slot="moments-strip"
-        className={[
-          // `relative` makes the strip each tab's offsetParent, for reveal().
-          'relative overflow-x-auto overscroll-x-contain',
-          // The "more this way" cue: a mask, so the page's own ground shows through, over
-          // 24px (--h-row-xs), the depth Combobox fades a list's hidden rows over.
-          'data-[overflow-x-start]:mask-l-from-[calc(100%-var(--h-row-xs))]',
-          'data-[overflow-x-end]:mask-r-from-[calc(100%-var(--h-row-xs))]',
-          'scroll-px-[var(--h-row-xs)]',
-        ].join(' ')}
-      >
-        <TabsList aria-label="Moments" className="w-max min-w-full">
-          {moments.map((m) => (
-            <TabsTrigger
-              key={m.id}
-              value={m.id}
-              // The strip clips anything outside it, a ring included, so the ring
-              // is drawn inside the tab (CLAUDE.md, failure log).
-              className="focus-visible:outline-offset-[calc(var(--ring-width)*-1)]"
-            >
-              {m.title}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
-      {moments.map((m) => (
-        // Kept mounted: a scene keeps its state while the page is open (brief §2).
-        <TabsContent key={m.id} value={m.id} keepMounted className="flex flex-col gap-[var(--gap-group)]">
-          {/* The moment's name, as the section's heading: the tab shows it, and a scene's own
+    <div data-moments>
+      <noscript dangerouslySetInnerHTML={{ __html: `<style>${withoutScript}</style>` }} />
+      <Tabs value={active} onValueChange={(value) => isMoment(String(value)) && select(value as MomentId)}>
+        <div
+          ref={(el) => {
+            strip.current = el;
+            return edges(el);
+          }}
+          onFocus={(e) => {
+            if (e.target.getAttribute('role') === 'tab') reveal(e.currentTarget, e.target);
+          }}
+          data-slot="moments-strip"
+          className={[
+            // `relative` makes the strip each tab's offsetParent, for reveal().
+            'relative overflow-x-auto overscroll-x-contain',
+            // The "more this way" cue: a mask, so the page's own ground shows through, over
+            // 24px (--h-row-xs), the depth Combobox fades a list's hidden rows over.
+            'data-[overflow-x-start]:mask-l-from-[calc(100%-var(--h-row-xs))]',
+            'data-[overflow-x-end]:mask-r-from-[calc(100%-var(--h-row-xs))]',
+            'scroll-px-[var(--h-row-xs)]',
+          ].join(' ')}
+        >
+          <TabsList aria-label="Moments" className="w-max min-w-full">
+            {moments.map((m) => (
+              <TabsTrigger
+                key={m.id}
+                value={m.id}
+                // The strip clips anything outside it, a ring included, so the ring
+                // is drawn inside the tab (CLAUDE.md, failure log).
+                className="focus-visible:outline-offset-[calc(var(--ring-width)*-1)]"
+              >
+                {m.title}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </div>
+        {moments.map((m) => (
+          // Kept mounted: a scene keeps its state while the page is open (brief §2).
+          <TabsContent
+            key={m.id}
+            value={m.id}
+            keepMounted
+            className="flex flex-col gap-[var(--gap-group)] data-[pending-hidden]:hidden"
+            // Until the page runs, a hidden panel is hidden by a class, not by `hidden` and
+            // `inert`: no style can undo `inert`, and without JavaScript every panel shows
+            // (withoutScript). Hydration renders the same, then the panel takes both.
+            render={(props) => {
+              if (hydrated) return <div {...props} />;
+              const { hidden, inert, ...rest } = props as typeof props & { inert?: boolean };
+              return <div {...rest} data-pending-hidden={hidden || inert ? '' : undefined} />;
+            }}
+          >
+            {/* The moment's name, as the section's heading: the tab shows it, and a scene's own
               headings (Question's title, the plan's) sit under it, not under the page's h1.
               500, as every site heading is: the serif's 400 file waits for a citation (§12). */}
-          <h2 className="sr-only font-medium">{m.title}</h2>
-          <p className="text-site-body text-text-secondary">{m.line}</p>
-          <Scene id={m.id} onNext={() => next(m.id)}>
-            {m.id === 'asking' ? (
-              <AskingScene />
-            ) : m.id === 'thinking' ? (
-              <ThinkingScene />
-            ) : m.id === 'showing' ? (
-              <ShowingScene />
-            ) : m.id === 'waiting' ? (
-              <WaitingScene />
-            ) : (
-              // Recording lands in bricks.md's PR 3e.
-              <PlaceholderScene />
-            )}
-          </Scene>
-        </TabsContent>
-      ))}
-    </Tabs>
+            <h2 data-moment-heading className="sr-only text-site-heading-sm font-medium text-text-primary">
+              {m.title}
+            </h2>
+            <p className="text-site-body text-text-secondary">{m.line}</p>
+            <Scene id={m.id} onNext={() => next(m.id)}>
+              {m.id === 'asking' ? (
+                <AskingScene />
+              ) : m.id === 'thinking' ? (
+                <ThinkingScene />
+              ) : m.id === 'showing' ? (
+                <ShowingScene />
+              ) : m.id === 'waiting' ? (
+                <WaitingScene />
+              ) : (
+                <RecordingScene />
+              )}
+            </Scene>
+          </TabsContent>
+        ))}
+      </Tabs>
+    </div>
   );
 }
