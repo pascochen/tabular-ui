@@ -64,15 +64,15 @@
     "@fontsource/ibm-plex-mono": "^5.3.0",
     "@shadcn/react": "0.3.1",
     "@tanstack/react-table": "^8.21.3",
-    "@tanstack/react-virtual": "^3.14.26",
+    "@tanstack/react-virtual": "^3.14.28",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.0",
+    "tailwind-merge": "^3.7.1",
     "tw-animate-css": "^1.4.0"
   },
   "devDependencies": {
     "@phosphor-icons/react": "^2.1.10",
-    "@storybook/react-vite": "^10.6.7",
+    "@storybook/react-vite": "^10.6.8",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
@@ -81,7 +81,7 @@
     "culori": "4.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "storybook": "^10.6.7",
+    "storybook": "^10.6.8",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.2",
     "vite": "^8.3.8"
