@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from 'tabular-ui';
 
 import { moments } from './content';
+import { Scene } from './scene';
+import { PlaceholderScene } from './scenes/placeholder';
 
 /**
  * The five-moments page's bar and scenes
@@ -99,12 +101,27 @@ export function MomentsBar() {
   const [active, select] = useMomentFragment();
   const edges = useStripEdges();
   const strip = useRef<HTMLDivElement | null>(null);
+  // Set by a scene's "Next: …": the moment whose tab takes focus once it's on show.
+  const focusOn = useRef<MomentId | null>(null);
 
   // After Base UI has marked the new tab selected.
   useEffect(() => {
     const el = strip.current;
-    if (el) reveal(el, el.querySelector('[role="tab"][aria-selected="true"]'));
+    if (!el) return;
+    const tab = el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    reveal(el, tab);
+    if (focusOn.current === active) {
+      focusOn.current = null;
+      tab?.focus();
+    }
   }, [active]);
+
+  /** "Next: {moment}": the bar moves to that moment, and focus goes to its tab (brief §2). */
+  const next = (id: MomentId) => {
+    const following = moments[(moments.findIndex((m) => m.id === id) + 1) % moments.length].id;
+    focusOn.current = following;
+    select(following);
+  };
 
   return (
     <Tabs value={active} onValueChange={(value) => isMoment(String(value)) && select(value as MomentId)}>
@@ -145,7 +162,10 @@ export function MomentsBar() {
         // Kept mounted: a scene keeps its state while the page is open (brief §2).
         <TabsContent key={m.id} value={m.id} keepMounted className="flex flex-col gap-[var(--gap-group)]">
           <p className="text-site-body text-text-secondary">{m.line}</p>
-          {/* The scene goes here (bricks.md, 3b onwards). */}
+          <Scene id={m.id} onNext={() => next(m.id)}>
+            {/* Each moment's own scene replaces this in bricks.md's PRs 3c–3e. */}
+            <PlaceholderScene tags={m.id === 'asking'} />
+          </Scene>
         </TabsContent>
       ))}
     </Tabs>
