@@ -10,7 +10,7 @@
        Playwright config import it with its inferred types, as in apps/storybook. */
     "allowJs": true,
 
-    /* Bundler mode, as in apps/demo. Tabular UI is type-checked through its
+    /* Bundler mode. Tabular UI is type-checked through its
        published declarations (dist/*.d.ts), as any consuming app sees them. */
     "moduleResolution": "bundler",
     "resolveJsonModule": true,

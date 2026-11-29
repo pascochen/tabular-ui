@@ -38,4 +38,4 @@ shadcn's `Spinner` is a lucide `Loader2` with `animate-spin`, `role="status"` an
 
 ## Where it ships
 
-`ChatThread` ("Working…"), `AgentReasoning` ("Thinking…"), `AgentPlan` ("Drafting step N…"), `StatusBadge` `running` and `agent-working`, and `apps/demo`'s `StageTracker`. The three labelled ones gain an elapsed figure after 3 seconds (`Working · 0:07`, §11.5), through the product layer's shared `WorkingLabel`. The figure is not the Spinner's job: a badge shows the mark alone.
+`ChatThread` ("Working…"), `AgentReasoning` ("Thinking…"), `AgentPlan` ("Drafting step N…"), and `StatusBadge` `running` and `agent-working`. The three labelled ones gain an elapsed figure after 3 seconds (`Working · 0:07`, §11.5), through the product layer's shared `WorkingLabel`. The figure is not the Spinner's job: a badge shows the mark alone.

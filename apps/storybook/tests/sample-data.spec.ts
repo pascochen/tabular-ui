@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
 /**
  * Kasane Corporation, the sample data's only company, reports in yen (the
  * Kasane dataset, built into packages/ui/src/fixtures/kasane.ts and
- * apps/demo/data/). A compact dollar figure on a screen is a leftover from
+ * apps/site/data/). A compact dollar figure on a screen is a leftover from
  * placeholder data, not a Kasane number.
  *
  * Nothing here needs a browser; it reads tracked files.
@@ -30,7 +30,7 @@ const COMPACT_DOLLARS = /\$\d[\d.,]*[MBK]\b/;
 test('stories, tests and apps show group figures in yen, not compact dollars', () => {
   const hits: string[] = [];
   // Stories and screens only: component docs keep the spec's measured specimen.
-  const shown = tracked('packages/ui/src', 'apps/storybook/tests', 'apps/demo/src').filter(
+  const shown = tracked('packages/ui/src', 'apps/storybook/tests', 'apps/site/src').filter(
     (f) => f.endsWith('.stories.tsx') || f.startsWith('apps/'),
   );
   for (const file of shown) {

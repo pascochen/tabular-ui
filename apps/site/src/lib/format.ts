@@ -67,7 +67,7 @@ export function numberWord(count: number, { capitalize = false } = {}): string {
   return capitalize ? word.charAt(0).toUpperCase() + word.slice(1) : word;
 }
 
-/** A file's size, as the demo shows it (apps/demo/src/lib/files.ts): `552 KB`, `1.3 MB`. */
+/** A file's size, as the Kasane demo showed it: `552 KB`, `1.3 MB`. */
 export function formatBytes(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;

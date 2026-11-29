@@ -34,7 +34,7 @@ test('a proposal and its pictures skip everything', () => {
   });
   // Only pictures, and only in docs/reviews: a baseline or an app's asset is not docs.
   expect(scope(['docs/reviews/notes.svg']).docs_only).toBe(false);
-  expect(scope(['apps/demo/public/og.png']).docs_only).toBe(false);
+  expect(scope(['apps/site/public/og.png']).docs_only).toBe(false);
   expect(scope(['apps/storybook/tests/visual.spec.ts-snapshots/button.png']).docs_only).toBe(false);
   // Beside a site change, a sheet does not widen the run.
   expect(scope([sheet, 'apps/site/src/root.tsx'])).toEqual({ docs_only: false, site_only: true });
@@ -46,13 +46,7 @@ test('a proposal and its pictures skip everything', () => {
  * loads a file. Prose that cites a review is fine: a comment loads nothing.
  */
 test('no code loads a file from docs/reviews', () => {
-  const dirs = [
-    'apps/site/src',
-    'apps/site/tests',
-    'apps/demo/src',
-    'apps/storybook/tests',
-    'apps/storybook/.storybook',
-  ];
+  const dirs = ['apps/site/src', 'apps/site/tests', 'apps/storybook/tests', 'apps/storybook/.storybook'];
   const loads = /\?raw|import\.meta\.glob|readFileSync|readFile\(|\bread\(|new URL\(|\bimport\b|\bsrc=|\bfrom\s+['"]/;
   const found: string[] = [];
   for (const dir of dirs) {
@@ -102,13 +96,7 @@ test('a diff that could not be read is the full run', () => {
  * to the list that matches what reads it.
  */
 test('every Markdown file the code reads is outside the docs-only skip', () => {
-  const dirs = [
-    'apps/site/src',
-    'apps/site/tests',
-    'apps/demo/src',
-    'apps/storybook/tests',
-    'apps/storybook/.storybook',
-  ];
+  const dirs = ['apps/site/src', 'apps/site/tests', 'apps/storybook/tests', 'apps/storybook/.storybook'];
   const sources = dirs.flatMap((dir) =>
     readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' })
       .filter((file) => /\.(ts|tsx|mjs)$/.test(file))

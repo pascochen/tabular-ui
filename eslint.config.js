@@ -398,8 +398,8 @@ export default defineConfig([
   },
   {
     // Shells own the page frame (§7.3 "Frame tier"): the full gate minus the
-    // frame-tier ban. An app's App.tsx is its shell — apps/demo builds its
-    // own <main> there rather than using AppShell. Screens stay banned. Must stay AFTER the gate block — flat config
+    // frame-tier ban. An app's App.tsx is its shell — the Kasane demo (apps/demo
+    // until 2026-11-29) built its own <main> there rather than using AppShell. Screens stay banned. Must stay AFTER the gate block — flat config
     // applies later blocks over earlier ones for the same rule.
     files: [
       'packages/ui/src/components/product/AppShell/**/*.{ts,tsx}',

@@ -50,7 +50,7 @@ Violating any of these fails review.
 
 ## File structure
 
-A pnpm workspace. The library is `packages/ui`, the private workspace package `tabular-ui`, copied into apps outside the repository by the shadcn registry (no npm releases since 2026-10-28; 0.1.0 stays on npm as a snapshot); `apps/storybook`, `apps/demo` and `apps/site` consume it. Paths below are in `packages/ui` unless they say otherwise.
+A pnpm workspace. The library is `packages/ui`, the private workspace package `tabular-ui`, copied into apps outside the repository by the shadcn registry (no npm releases since 2026-10-28; 0.1.0 stays on npm as a snapshot); `apps/storybook` and `apps/site` consume it. Paths below are in `packages/ui` unless they say otherwise.
 
 - `src/styles/palette.css` — the Riso Ledger ramps, **generated** by `scripts/generate-palette.mjs` (with `docs/palette.md` and `docs/palette.json` at the repo root). Never edit it by hand: change the script and run it. Imported after `theme.css`, so theme.css's strip of Tailwind's `teal` cannot erase the Riso one.
 - `scripts/check-contrast.mjs` — WCAG check of every colour token in `theme.css`, both modes, every ground. Fails on any colour that is not a palette reference.
@@ -63,7 +63,6 @@ A pnpm workspace. The library is `packages/ui`, the private workspace package `t
 - `scripts/build-registry.mjs` — writes `registry.json` and the shadcn registry into `apps/storybook/public/r/`. Every component needs a one-line description there.
 - `scripts/export-fixtures.mjs` (repo root) — writes the Kasane story fixtures and the site's `data/kasane.json` from the Kasane dataset, which is outside the repository (`KASANE_DATA_DIR`). Moved out of `apps/demo` on 2026-11-29.
 - `apps/storybook/` (repo root) — Storybook's config, the Playwright specs in `tests/`, and the screenshot baselines. It reads the stories from `packages/ui/src`.
-- `apps/demo/` (repo root) — the Kasane demo, a finance workspace laid out as a team chat. It imports the package as any app would, never by path into `packages/ui/src`, and its data is generated JSON in `data/`.
 - `apps/site/` (repo root) — tabularui.com, the public site, prerendered with React Router. It imports the package as any app would. Its spec is `docs/site.md`, and its route modules live in `src/`, so the lint gate covers them.
 - `docs/design-system.md` — the full spec: measured values, rules, rationale
 - `docs/components.md` — component inventory. Check here before building anything.
@@ -323,7 +322,7 @@ The log was a section of this file until 2026-11-11. It is 120 entries, and it w
 - A CI skip that depends on a fact about the code needs a test of that fact. Held by `ci-scope.spec.ts`.
 - A step that vouches for a run counts only steps that have finished.
 - Never put a PR's screenshots on an orphan branch: Vercel builds every branch. Use a tag, or a raw URL at a commit SHA.
-- When a screen changes, look in `public/` for pictures of it. The demo's `og.png` is rewritten by a script.
+- When a screen changes, look in `public/` for pictures of it. The site's `og.png` is rewritten by a script.
 - A Vercel redirect from `/:path*` does not catch `/`. Give the root its own rule, and `curl` the bare host and a deep path once it is live.
 - Record the Chrome and Lighthouse versions and how the build was served beside every score, and compare two builds in one session.
 

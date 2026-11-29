@@ -6,7 +6,7 @@ version: 2
 updates:
   - package-ecosystem: npm # covers pnpm: Dependabot reads pnpm-lock.yaml
     # The pnpm workspace, read from the root: packages/ui, apps/storybook and
-    # apps/demo resolve through the one lockfile, so they move together.
+    # apps/site resolve through the one lockfile, so they move together.
     directory: /
     schedule:
       interval: weekly

@@ -11,8 +11,8 @@ export const meta: Route.MetaFunction = () =>
 
 /**
  * The five moments of one agent run, a scene each
- * (docs/explorations/five-moments-demo/build-brief.md). It replaces the Kasane
- * demo, apps/demo.
+ * (docs/explorations/five-moments-demo/build-brief.md). It replaced the Kasane
+ * demo on 2026-11-29.
  */
 export default function Moments() {
   return (
