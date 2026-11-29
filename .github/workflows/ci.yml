@@ -119,7 +119,7 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
         run: bash .github/scripts/install-chromium.sh
 
-      # The library, the Storybook app (its specs and configs) and the demo.
+      # The library, the Storybook app (its specs and configs) and the site.
       # The stories are type-checked with the library, where they live.
       - name: Type-check
         if: steps.scope.outputs.docs_only != 'true'
@@ -130,11 +130,10 @@ jobs:
         run: pnpm test
 
       # In order: the package (JavaScript, types, CSS), the shadcn registry
-      # into Storybook's public/r, Storybook, then the demo. The demo builds
+      # into Storybook's public/r, Storybook, then the site. The site builds
       # against the package's dist/ and its published declarations, as any
       # consuming app does: a PR that drops a name from src/index.ts or
-      # changes a component's props fails here, not in someone's app. The site
-      # builds last, the same way.
+      # changes a component's props fails here, not in someone's app.
       - name: Build
         id: build
         if: steps.scope.outputs.docs_only != 'true' && steps.scope.outputs.site_only != 'true'

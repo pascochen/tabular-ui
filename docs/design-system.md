@@ -577,7 +577,7 @@ An unsettled item takes its status from who can act on it:
 
 *Costs, accepted.* The ring is the system's only hollow status mark, and it could read as "empty" or "done with" rather than "open". It was checked on a 2x display only, so at 1x it may render rougher. Neither has been tested with users.
 
-*Where it lives.* `open` is in `runStatuses`, and the dot is the product component `StatusDot`, so a screen can't draw its own. The solid dot takes the system's `CanvasText` in forced colours, which replace backgrounds and keep borders, or the one dot that matters most is the one that disappears. `apps/storybook/tests/status-dot.spec.ts` reads the painted pixels in both modes, with and without forced colours, and `close-state.spec.ts` asserts which channel takes which dot.
+*Where it lives.* `open` is in `runStatuses`, and the dot is the product component `StatusDot`, so a screen can't draw its own. The solid dot takes the system's `CanvasText` in forced colours, which replace backgrounds and keep borders, or the one dot that matters most is the one that disappears. `apps/storybook/tests/status-dot.spec.ts` reads the painted pixels in both modes, with and without forced colours.
 
 ### Financial polarity
 
@@ -708,7 +708,7 @@ The original rule (2026-08-02) capped both at 32px and gave no measurement for t
 
 **Rules for the frame tier:**
 
-1. **Only shells use it.** In `packages/ui/src/`, that means `AppShell` and `EmptyState`. In a workspace app, it means the app's top-level layout, `apps/*/src/App.tsx`, which is that app's shell: `apps/demo` builds its own `<main>` there instead of using `AppShell`. Screens, dialogs and components, in `packages/ui/src/` or in an app, never use it. A frame token in a table, card or form is component spacing smuggled past the cap. The lint gate rejects it outside those files. An app that keeps its layout somewhere else adds that file to the allowlist in `eslint.config.js`, which is a visible change for review, rather than moving frame air into a screen.
+1. **Only shells use it.** In `packages/ui/src/`, that means `AppShell` and `EmptyState`. In a workspace app, it means the app's top-level layout, `apps/*/src/App.tsx`, which is that app's shell (the Kasane demo, `apps/demo` until 2026-11-29, built its own `<main>` there instead of using `AppShell`). Screens, dialogs and components, in `packages/ui/src/` or in an app, never use it. A frame token in a table, card or form is component spacing smuggled past the cap. The lint gate rejects it outside those files. An app that keeps its layout somewhere else adds that file to the allowlist in `eslint.config.js`, which is a visible change for review, rather than moving frame air into a screen.
 2. **Through tokens only.** Frame values are `--pad-frame-*` tokens, never a raw value or a utility multiplier. `p-12` and `pt-18` stay rejected everywhere. Page air should be one decision, held in one place.
 3. **64px hard ceiling.** It covers the reference product's empty-state air (64px) and its side gutter (48px). Its 72px top padding is not adopted: our title sits in a header band, so part of that space already exists (see below). Its hero and empty-chat layouts (112px) are not adopted either, because this product has no hero page. Set 2026-10-08, tighter than the 72px first drafted.
 4. **Width is the real cost, not height.** At the 1280px floor with the sidebar and panel both open, `<main>` gets 600px, and a 48px side gutter takes 64px more of it than today's `--pad-content-x` (24px). A frame token that pays off on a wide monitor has to be checked at the floor before it ships.
@@ -1582,7 +1582,7 @@ Two things override that principle, and both are optical rather than aesthetic. 
 
 **Still frame.** Under reduced motion, and as frame 0 of the animation, the segment is centred on the top-right corner, with the gap at the bottom left. That frame is what a reduced-motion user sees for as long as the work runs, and what screenshot tests record (Playwright resets an infinite animation to frame 0). It reads as a notch, not as an empty square, which is a checkbox.
 
-**Where it ships.** The `ChatThread` turn before its first token, `AgentReasoning` while it streams, `AgentPlan` while it drafts a step, `StatusBadge` `running` and `AI working`, and `apps/demo`'s `StageTracker`. It takes the colour of its label (§11.1) and the size of the icon it replaces (§11.3): `1em` inline, 10px as a badge mark, `--size-icon-xs` in the plan's number column.
+**Where it ships.** The `ChatThread` turn before its first token, `AgentReasoning` while it streams, `AgentPlan` while it drafts a step, and `StatusBadge` `running` and `AI working`. It takes the colour of its label (§11.1) and the size of the icon it replaces (§11.3): `1em` inline, 10px as a badge mark, `--size-icon-xs` in the plan's number column.
 
 **`running` and `AI working` share the mark (owner decision, 2026-10-20).** Until then `agent-working` spun Phosphor's robot, which tumbled: a rotating glyph that is not radially symmetric reads as falling, not working. Every working state now moves the same way. The cost, accepted: in a badge, the two differ only by hue and label. In dark mode a deuteranope sees lake and orchid at about 3 (§1), so the label ("running", "AI working") is what tells them apart. In a row, the agent rail still carries it (§5).
 

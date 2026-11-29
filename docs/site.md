@@ -61,7 +61,7 @@ Three decisions:
 
 **D2. The before/after pair — decided 2026-10-25 (owner).** The Agent block wireframe (`78:595`) heads its two plates "Agent mark" (orchid) and "Person mark" (ivy). The library gives no colour to a person, and ivy already means success and links (`docs/design-system.md` §1). The two colours are the wordmark's, which §1 "Brand assets" says nothing may be derived from.
 
-The headings also implied that approval hands an entry over to the person. Books record both the preparer and the approver, and keeping them apart is the control. Kasane's own data has the failure: JE-KUK-2608-00055 was created and approved by one person (`apps/demo/data/items.json`, `self-approved-entry`). Authorship doesn't wash off when a person approves.
+The headings also implied that approval hands an entry over to the person. Books record both the preparer and the approver, and keeping them apart is the control. Kasane's own data has the failure: JE-KUK-2608-00055 was created and approved by one person (the finding `self-approved-entry`, in the demo's `items.json` until 2026-11-29). Authorship doesn't wash off when a person approves.
 
 1. **No plate headings.** Each block's own label carries its state. One caption under the pair, for example "The same entry, before and after a person posts it." Screen readers tell the plates apart by the labels.
 2. **The posted block shows both people.**
@@ -155,7 +155,7 @@ The wireframe's Storybook link, "Proposed, approved and rejected states in Story
 
 **D5. The stories and their figures — decided 2026-10-25 (owner).** None of the wireframes' figures are in the data: no ¥184m gap, no ¥121m Tsukuba variance, no account 5900, no ¥12.6m rebate accrual, and no "Operating profit, Sep, ¥312m". September operating profit was ¥819m against a ¥794m budget, ahead rather than behind (`lastMonth` in `packages/ui/src/fixtures/kasane.ts`). A site whose second principle is "Every number opens down to the entry behind it" opens with figures that have entries behind them.
 
-1. **The hero and the Agent block tell the duplicate payment** (`apps/demo/data/items.json`, `duplicate-payment`).
+1. **The hero and the Agent block tell the duplicate payment** (`duplicatePayment` in `apps/site/data/kasane.json`; in the demo's `items.json`, `duplicate-payment`, until 2026-11-29).
    - KUS entered supplier invoice MFL-58821 twice, as API-KUS-2607-00007 and API-KUS-2607-00011, $48,216.40 each, and paid both. The sources are `supplier_invoices_fy2026_h1.csv` and `supplier_payments_fy2026_h1.csv`.
    - The agent proposes reversing API-KUS-2607-00011, so the supplier owes the amount back. A person posts it.
    - *Changed 2026-10-26 (owner review):* the question is "Did we pay any invoice twice?" ("this half" assumed the reader knows fiscal halves). The answer leads in plain words, "Invoice MFL-58821 was entered twice and paid twice, $48,216.40 each time", and the entry ID moves to the smaller source line. The proposed entry reads "Reverse the duplicate payment". The entity code and the first entry's ID no longer show, and the source line cites the invoice file only.
@@ -485,7 +485,7 @@ The site has three kinds of content, and each has one source.
 
 A test fails if a name in it is neither a registry item nor marked as to build.
 
-**Kasane data.** Every figure, ID, file name and date in a specimen comes from data. The site never imports `packages/ui/src/fixtures/kasane.ts`: fixtures are story data and are not in the package's `dist` (`tools.md`, "Package and releases"). `apps/demo/data/*.json` belongs to the demo. Instead, `export-fixtures.mjs` writes `apps/site/data/*.json` with exactly the records the specimens and the closing band use (A5): the duplicate supplier invoice and its two entries, the operating bridge, the files' names and sizes, the agent count, the visitor's title, and the next KUS October journal number. It is the one generator for all three consumers.
+**Kasane data.** Every figure, ID, file name and date in a specimen comes from data. The site never imports `packages/ui/src/fixtures/kasane.ts`: fixtures are story data and are not in the package's `dist` (`tools.md`, "Package and releases"). `apps/demo/data/*.json` belonged to the demo, retired on 2026-11-29. Instead, `export-fixtures.mjs` writes `apps/site/data/*.json` with exactly the records the specimens and the closing band use (A5): the duplicate supplier invoice and its two entries, the operating bridge, the files' names and sizes, the agent count, the visitor's title, and the next KUS October journal number. It is the one generator for both consumers, the stories and the site (three, with the demo, until 2026-11-29).
 
 A test scans `apps/site/src` for currency figures and long digit runs outside `data/`, so a typed figure fails the build instead of passing silently.
 

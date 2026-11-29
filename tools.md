@@ -2,7 +2,7 @@
 
 Source of truth for AI coding assistants working in this repository. Tool and dependency facts live here.
 
-The repository is a pnpm workspace: `packages/ui` is the `tabular-ui` package (components and tokens), `apps/storybook` serves its stories, specs and shadcn registry, `apps/demo` is the Kasane demo built on the package, and `apps/site` is tabularui.com, the public site (`docs/site.md`). Paths below are from the repo root. **Design system rules live in `CLAUDE.md` and `docs/design-system.md` — this file does not restate them.**
+The repository is a pnpm workspace: `packages/ui` is the `tabular-ui` package (components and tokens), `apps/storybook` serves its stories, specs and shadcn registry, and `apps/site` is tabularui.com, the public site (`docs/site.md`). Paths below are from the repo root. **Design system rules live in `CLAUDE.md` and `docs/design-system.md` — this file does not restate them.**
 
 ## How AI assistants should use this file
 
@@ -271,7 +271,7 @@ A repository ruleset named `main` (Settings → Rules → Rulesets, since 2026-1
 
 - **Build:** `pnpm build:ui`. Vite's library mode writes one ES module per source file to `packages/ui/dist` (dependencies and peer dependencies stay imports, unminified so the class strings Tailwind scans stay whole), `tsc -p tsconfig.build.json` writes the declarations beside them, and the CSS is copied as source: it is Tailwind input, compiled by the consuming app. Stories and `src/fixtures/` are never in `dist`.
 - **Peer dependencies:** React 19, `@phosphor-icons/react` (a second copy would break the `IconContext` `Button` sets icon weight through) and Tailwind CSS 4.
-- **What a workspace app adds:** `@import 'tabular-ui/styles.css'` in place of its own `@import 'tailwindcss'`, and an `@source` line pointing at `node_modules/tabular-ui/dist`. `apps/demo/src/index.css` is the working example. Apps outside this repository install from the shadcn registry instead (`packages/ui/README.md`).
+- **What a workspace app adds:** `@import 'tabular-ui/styles.css'` in place of its own `@import 'tailwindcss'`, and an `@source` line pointing at `node_modules/tabular-ui/dist`. `apps/site/src/index.css` is the working example. Apps outside this repository install from the shadcn registry instead (`packages/ui/README.md`).
 - **No releases** (owner, 2026-10-28): Tabular UI is a design system showcase. `packages/ui` is `"private": true`, so nothing publishes it, and the shadcn registry is the only install route outside this repository. Changesets, the `changeset`, `version-packages` and `release` scripts, and `CHANGELOG.md` were removed. Version 0.1.0 stays on npm as an early snapshot; an agent never publishes or deprecates it.
 
 ### shadcn registry
@@ -283,7 +283,7 @@ A repository ruleset named `main` (Settings → Rules → Rulesets, since 2026-1
 
 ### Platform / delivery
 
-- **Hosting:** Vercel, three projects from this repository: `apps/storybook` at `storybook.tabularui.com` (Storybook and the registry under `/r`), `apps/demo` at `demo.tabularui.com`, and `apps/site` at `tabularui.com` (since 2026-10-26; until then the README's registry URLs had no site behind them and returned 404).
+- **Hosting:** Vercel, two projects from this repository: `apps/storybook` at `storybook.tabularui.com` (Storybook and the registry under `/r`), and `apps/site` at `tabularui.com` (since 2026-10-26; until then the README's registry URLs had no site behind them and returned 404). `demo.tabularui.com` is on the site's project too, where `vercel.json` redirects every path on it to `/moments` (since 2026-11-29, when the Kasane demo, `apps/demo`, was retired).
 - **The site's Vercel settings are in `apps/site/vercel.json`**, so the dashboard needs only the Root Directory, `apps/site`. It installs the workspace with the lockfile, builds the package and then the site (`pnpm --filter tabular-ui build && pnpm build`), serves the prerendered `build/client`, and rewrites `/r/*` to Storybook. `framework` is `null` on purpose: the site is static, so no server preset applies.
 - Do not add deployment-specific dependencies.
 - Prefer portable scripts and environment variable names.
@@ -294,15 +294,14 @@ A repository ruleset named `main` (Settings → Rules → Rulesets, since 2026-1
 
 | Command | Purpose |
 |---|---|
-| `pnpm dev` | The demo, with the package rebuilding on change |
 | `pnpm dev:site` | The site, with the package rebuilding on change |
 | `pnpm storybook` | Storybook dev server |
-| `pnpm build` | The package, the registry, Storybook, the demo, then the site |
+| `pnpm build` | The package, the registry, Storybook, then the site |
 | `pnpm build:site` | The site only: React Router prerenders every route into `apps/site/build/client`, then its `buildEnd` hook defers hydration on every page until after the first paint (`apps/site/src/lib/defer-hydration.ts`, `docs/site.md` §12). Needs the package built. |
 | `pnpm build:ui` | The package only |
 | `pnpm build:registry` | `registry.json` and the registry JSON in `apps/storybook/public/r` |
 | `pnpm lint` | ESLint + Stylelint + Prettier, failing on any warning. **Run this first.** |
-| `pnpm typecheck` | Builds the package, then type-checks every workspace package (the demo checks against the built declarations) |
+| `pnpm typecheck` | Builds the package, then type-checks every workspace package (the site checks against the built declarations) |
 | `pnpm test` | Every story in headless Chromium, both modes, with axe |
 | `pnpm test:watch` | The story tests in watch mode |
 | `pnpm test:playwright` | Playwright browser checks, on this checkout's own Storybook port (see above) |
@@ -338,7 +337,7 @@ Note: there is no `test:ui`. It was ambiguous between Vitest UI mode and "test t
 
 - **Packages that must move together share a group**, so one PR updates all of them: Base UI, React, Storybook (with its addons and lint plugin), Vitest (with its browser and coverage helpers), Playwright, Tailwind, lint tooling, and everything else. The review found two Vitest helpers pinned apart from Vitest; a group keeps that from recurring.
 - **Groups take minor and patch updates only.** A major update arrives as its own PR and is reviewed alone. The exception is a set released in lockstep, which no single-package PR can move: Vitest 5 arrived on 2026-11-09 as four PRs (#144–#147), each leaving the other three helpers on 4.x, and each failed. Vitest's majors now have their own group, `vitest-major`, so they arrive as one PR, and its minors aren't held behind one. Storybook and Playwright are lockstep sets too, and have no major group yet: when either's next major arrives split, close the PRs and give it one the same way.
-- **The workspace moves together.** `packages/ui`, `apps/storybook` and `apps/demo` resolve through one lockfile, and their dependencies use `^` ranges. A major update to a package more than one of them lists needs each `package.json` raised in the same PR.
+- **The workspace moves together.** `packages/ui`, `apps/storybook` and `apps/site` resolve through one lockfile, and their dependencies use `^` ranges. A major update to a package more than one of them lists needs each `package.json` raised in the same PR.
 
 Reviewing one:
 

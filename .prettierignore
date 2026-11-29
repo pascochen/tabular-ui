@@ -27,6 +27,5 @@ apps/*/public/
 apps/site/build/
 apps/site/.react-router/
 
-# The demo's fixtures are generated JSON
-apps/demo/data/
+# The site's Kasane data is generated JSON
 apps/site/data/
