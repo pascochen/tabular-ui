@@ -2,7 +2,7 @@ import { Button, ChatComposer, ChatThread, type ChatTurn } from 'tabular-ui';
 
 import { duplicatePayment } from '../data';
 import { useRun } from '../lib/run';
-import { NameTag, Nudge, SceneLayout, sceneInset } from '../scene';
+import { Nudge, SceneLayout, sceneInset } from '../scene';
 
 /**
  * A stand-in scene, until each moment's own lands (bricks.md, PRs 3c–3e). It
@@ -18,7 +18,7 @@ const answer = `Yes. ${duplicatePayment.entity} paid supplier invoice ${duplicat
 /** The agent's turn opens at once, the answer lands at 1200ms, and the run ends at 2000ms. */
 const placeholderTimes = [0, 1200, 2000] as const;
 
-export function PlaceholderScene({ tags = false }: { tags?: boolean }) {
+export function PlaceholderScene() {
   const run = useRun(placeholderTimes);
 
   const turns: ChatTurn[] = [{ id: 'q', role: 'user', text: question }];
@@ -32,19 +32,19 @@ export function PlaceholderScene({ tags = false }: { tags?: boolean }) {
 
   return (
     <SceneLayout done={run.ended || run.stopped}>
-      {tags && (
-        <div className={`${sceneInset} pt-[var(--gap-inline)]`}>
-          <NameTag name="chat-thread" />
-        </div>
-      )}
       <ChatThread turns={turns} busy={run.running} />
       <div className={`${sceneInset} flex flex-col gap-[var(--gap-inline)] pb-[var(--pad-page-y)]`}>
-        <Nudge step="run the agent" on={!run.started}>
-          <Button size="sm" data-scene-start disabled={run.started} focusableWhenDisabled onClick={run.start}>
-            Run
-          </Button>
-        </Nudge>
-        {tags && <NameTag name="chat-composer" />}
+        <Nudge step="run the agent" target={run.started ? null : '[data-scene-start]'} />
+        <Button
+          size="sm"
+          data-scene-start
+          disabled={run.started}
+          focusableWhenDisabled
+          onClick={run.start}
+          className="self-start"
+        >
+          Run
+        </Button>
         <ChatComposer onSend={() => {}} disabled={!run.running} busy={run.running} onStop={run.stop} />
       </div>
     </SceneLayout>

@@ -14,31 +14,38 @@ import { prefersReducedMotion } from './playback';
  *   last is the run's end. Every run is 5s or less (decisions.md item 3).
  * - Under reduced motion, and in an automated browser (`navigator.webdriver`),
  *   the run lands whole at once: the rest frame, with no timed steps (item 2).
- * - `start` acts once. A second press, however fast, starts nothing: the lock
- *   is a ref, so it holds before React has re-rendered.
+ * - `start` acts once per run. A second press while it goes, however fast,
+ *   starts nothing: the lock is a ref, so it holds before React has
+ *   re-rendered. Once the run has ended or been stopped, `start` begins the
+ *   next one, as a new message does in Asking.
  * - `stop` freezes the clock where it is, unless the run has already ended.
  */
 export function useRun(times: readonly number[]) {
   const [run, setRun] = useState<{ startedAt: number; stoppedAt: number | null; instant: boolean } | null>(null);
   // The clock's last reading. Read when a part is due, never during render.
   const [now, setNow] = useState(0);
-  const started = useRef(false);
+  // The run as last set, for the lock: read before React has re-rendered.
+  const current = useRef<typeof run>(null);
   const end = times[times.length - 1] ?? 0;
 
   const start = useCallback(() => {
-    if (started.current) return;
-    started.current = true;
+    const r = current.current;
     const at = performance.now();
+    if (r && !r.instant && r.stoppedAt === null && at - r.startedAt < end) return;
+    const next = { startedAt: at, stoppedAt: null, instant: instantRuns() };
+    current.current = next;
     setNow(at);
-    setRun({ startedAt: at, stoppedAt: null, instant: instantRuns() });
-  }, []);
+    setRun(next);
+  }, [end]);
 
   const stop = useCallback(() => {
-    setRun((r) => {
-      if (!r || r.instant || r.stoppedAt !== null) return r;
-      const now = performance.now();
-      return now - r.startedAt >= end ? r : { ...r, stoppedAt: now };
-    });
+    const r = current.current;
+    if (!r || r.instant || r.stoppedAt !== null) return;
+    const at = performance.now();
+    if (at - r.startedAt >= end) return;
+    const next = { ...r, stoppedAt: at };
+    current.current = next;
+    setRun(next);
   }, [end]);
 
   const elapsed = !run ? -1 : run.instant ? Infinity : (run.stoppedAt ?? now) - run.startedAt;
@@ -53,8 +60,14 @@ export function useRun(times: readonly number[]) {
   useEffect(() => {
     if (due === null) return;
     const read = () => setNow(performance.now());
+    // A part can already be due when this runs: React rendered the last one
+    // late, or the tab was hidden. Catch up now, not on a timer: a 0ms timer
+    // waits for the next tick of a clock, and a test's paused clock never ticks.
+    const wait = due - performance.now();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    if (wait <= 0) queueMicrotask(() => setNow(Math.max(performance.now(), due)));
     // A timer can fire a fraction of a millisecond early; the part it was set for is due.
-    const timer = setTimeout(() => setNow(Math.max(performance.now(), due)), Math.max(0, due - performance.now()));
+    else timer = setTimeout(() => setNow(Math.max(performance.now(), due)), wait);
     document.addEventListener('visibilitychange', read);
     return () => {
       clearTimeout(timer);
