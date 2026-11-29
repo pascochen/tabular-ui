@@ -53,7 +53,10 @@ test.describe('the page', () => {
     const html = await (await request.get('/moments')).text();
     expect(html).toContain('<title>Moments · Tabular UI</title>');
     expect(html).toMatch(/<h1[^>]*>Moments<\/h1>/);
-    expect(html).toContain('One agent run, in five moments. Each one starts fresh and waits for you.');
+    // Kasane is named in the line (owner, 2026-11-29): people land here from the old demo host.
+    expect(html).toContain(
+      'One agent run on the books of Kasane, a fictional printer maker. Each moment starts fresh and waits for you.',
+    );
 
     await open(page, '/moments');
     await expect(page).toHaveTitle('Moments · Tabular UI');
@@ -579,10 +582,25 @@ const askingAnswers = [
 const sampleFile = 'supplier_invoices_fy2026_h1.csv';
 const suggestion = (page: Page, text: string) => scene(page, 'asking').getByRole('button', { name: text });
 
+test.describe('the chat box', () => {
+  // Outside Asking, the placeholder says the limit before anyone types (owner, 2026-11-29).
+  test('says so outside Asking: each later moment answers one question', async ({ page }) => {
+    await open(page, '/moments');
+    await expect(field(page, 'asking')).toHaveAttribute('placeholder', 'Ask about Kasane’s books…');
+    for (const id of ['thinking', 'showing', 'waiting', 'recording']) {
+      await open(page, `/moments#${id}`);
+      await expect(field(page, id)).toHaveAttribute('placeholder', 'This moment answers one question');
+    }
+  });
+});
+
 test.describe('Asking', () => {
   test('its first frame is in the HTML: the starter and the file, with no dot', async ({ request }) => {
     const html = await (await request.get('/moments')).text();
-    expect(html).toContain('Ask about Kasane’s books, from the files it shared.');
+    // The line says what a pick does (owner, 2026-11-29): it fills the box, as ChatStarter's README has it.
+    expect(html).toContain(
+      'Ask about Kasane’s books, from the files it shared. A pick goes in the box for you to send.',
+    );
     const at = suggestions.map((s) => html.indexOf(`>${s}<`));
     expect(at.every((i) => i > 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
@@ -1025,6 +1043,9 @@ const waitingAnswers = [
   ['Choose for me', 'AI · Decided', 'I chose October: September’s close stays as signed off.', '2026-10'],
 ] as const;
 
+/** The proposal's "What changes" line (owner, 2026-11-29), as Confirmation says it. */
+const whatChanges = (page: Page) => waiting(page).locator('[data-slot="proposal-entry"] dl');
+
 /** Answers, then waits for the proposal: in an automated browser it lands at once. */
 async function toProposal(page: Page, answer = 'Post it in October') {
   await option(page, answer).click();
@@ -1057,6 +1078,9 @@ test.describe('Waiting', () => {
       await expect(blocks(page).first()).toContainText(label);
       await expect(blocks(page).first().getByText(line, { exact: true })).toBeFocused();
       await expect(waiting(page).locator('[data-slot="proposal-entry"]')).toContainText(`period ${period}`);
+      await expect(whatChanges(page)).toHaveText(
+        `What changesPost entry adds this entry to the ledger, in period ${period}.`,
+      );
     });
   }
 
@@ -1085,6 +1109,8 @@ test.describe('Waiting', () => {
       await expect(blocks(page).nth(1)).toContainText(label);
       await expect(blocks(page).nth(1)).toContainText(meta);
       await expect(waiting(page).locator('[data-proposal-actions]')).toHaveCount(0);
+      // What posting would change is said while it waits, not once it's decided.
+      await expect(whatChanges(page)).toHaveCount(0);
       await expect(waiting(page).locator('[data-slot="proposal-entry"]')).toBeFocused();
       await expect(blocks(page).nth(2)).toContainText('AI · Awaiting confirmation');
       expect(await dotOn(page, 'waiting')).toEqual({ control: 'Don’t send', step: 'Next: decide on the request' });
@@ -1109,6 +1135,7 @@ test.describe('Waiting', () => {
     await waiting(page).getByRole('button', { name: 'Done' }).click();
     await expect(waiting(page).getByRole('button', { name: 'Edit entry' })).toBeFocused();
     await expect(waiting(page).locator('[data-slot="proposal-entry"]')).toContainText('period 2026-11');
+    await expect(whatChanges(page)).toContainText('in period 2026-11.');
   });
 
   for (const [press, label, line] of [

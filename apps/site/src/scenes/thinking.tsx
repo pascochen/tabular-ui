@@ -14,7 +14,7 @@ import { formatBytes } from '../lib/format';
 import { useRun } from '../lib/run';
 import { NameTag, Nudge, SceneLayout, sceneInset } from '../scene';
 import { readCalls } from '../tool-reads';
-import { duplicateAnswer, duplicateQuestion, oneQuestionReply } from './script';
+import { duplicateAnswer, duplicateQuestion, oneQuestionPlaceholder, oneQuestionReply } from './script';
 
 /**
  * Thinking (docs/explorations/five-moments-demo/build-brief.md §3.2; bricks.md
@@ -160,7 +160,7 @@ export function ThinkingScene() {
           onSend={(text) => setItems((list) => [...list, { kind: 'off-script', id: list.length, text }])}
           busy={run.running}
           onStop={run.stop}
-          placeholder={`Ask about ${kasane.company.name}’s books…`}
+          placeholder={oneQuestionPlaceholder}
         />
       </div>
     </SceneLayout>

@@ -152,7 +152,9 @@ export function AskingScene() {
             <div className="flex flex-col">
               <NameTag name="chat-starter" />
               <ChatStarter
-                description={`Ask about ${kasane.company.name}’s books, from the files it shared.`}
+                // The line says what a pick does (owner, 2026-11-29, from the heuristic critique):
+                // it fills the box, as ChatStarter's README has it, and the visitor sends it.
+                description={`Ask about ${kasane.company.name}’s books, from the files it shared. A pick goes in the box for you to send.`}
                 suggestions={[...suggestions]}
                 onSelect={(text) => composer.current?.fill(text)}
               />

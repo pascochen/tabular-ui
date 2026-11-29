@@ -6,6 +6,7 @@ import { monthName } from '../lib/format';
 import { useRun } from '../lib/run';
 import { useProposal } from '../proposal-entry';
 import { NameTag, Nudge, SceneLayout, sceneInset } from '../scene';
+import { oneQuestionPlaceholder } from './script';
 
 /**
  * Waiting (docs/explorations/five-moments-demo/build-brief.md §3.4; bricks.md
@@ -202,7 +203,7 @@ export function WaitingScene() {
       <div className={`${sceneInset} pb-[var(--pad-page-y)]`}>
         <ChatComposer
           onSend={(text) => setItems((list) => [...list, { kind: 'off-script', id: list.length, text }])}
-          placeholder={`Ask about ${kasane.company.name}’s books…`}
+          placeholder={oneQuestionPlaceholder}
         />
       </div>
     </SceneLayout>

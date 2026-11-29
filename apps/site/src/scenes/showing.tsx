@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { ChatComposer, ChatThread, InlineCitation, LineageTree, Sources, type ChatTurn } from 'tabular-ui';
 
 import { Ident } from '../components/ident';
-import { duplicatePayment as d, kasane } from '../data';
+import { duplicatePayment as d } from '../data';
 import { NameTag, Nudge, SceneLayout, sceneInset } from '../scene';
 import { answerSources, bankFiles } from '../sources';
-import { duplicateQuestion, oneQuestionReply } from './script';
+import { duplicateQuestion, oneQuestionPlaceholder, oneQuestionReply } from './script';
 
 /**
  * Showing (docs/explorations/five-moments-demo/build-brief.md §3.3; bricks.md
@@ -146,10 +146,7 @@ export function ShowingScene() {
       </div>
       <ChatThread turns={turns} />
       <div className={`${sceneInset} pb-[var(--pad-page-y)]`}>
-        <ChatComposer
-          onSend={(text) => setOffScript((list) => [...list, text])}
-          placeholder={`Ask about ${kasane.company.name}’s books…`}
-        />
+        <ChatComposer onSend={(text) => setOffScript((list) => [...list, text])} placeholder={oneQuestionPlaceholder} />
       </div>
     </SceneLayout>
   );
