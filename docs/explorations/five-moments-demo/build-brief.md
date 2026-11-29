@@ -6,7 +6,7 @@ This is the spec to build from. It gathers the five flow maps, [`decisions.md`](
 
 - **Where it disagrees with the maps,** this brief wins, and the reason is given in place.
 - **The state inventory still holds** for every state's accessibility detail. This brief points to it rather than repeating it.
-- **Every string and detail is approved** (owner, 2026-11-28). The one item still marked **[check]** is a measurement to take in the built page, listed again in §7.
+- **Every string and detail is approved** (owner, 2026-11-28). The one item marked **[check]**, a measurement to take in the built page, was measured on 2026-11-29 (§3.5).
 
 ## 1. Overview
 
@@ -252,7 +252,7 @@ These labels follow the site's own Question card (`asked()` in `src/specimens.ts
 | 3 | (1000ms) | The row becomes `passed`, "1.0s", and its check is drawn. Announced: "Posted. Run log updated." | None. Replay and "Start again: Asking" |
 | 2′ | Don't post | "AI · Not posted", "declined by you". A row "post reversal {supplierInvoice}", `skipped`. Announced: "Not posted. Run log updated." | None. Replay and "Start again: Asking" |
 
-**At 375px,** a row whose name is cut opens in place to the full name, and is a control (`decisions.md` item 9). The dot still marks only the failed row. [check] Which rows are cut once there's no timestamp: check 4 measured them with one.
+**At 375px,** a row whose name is cut opens in place to the full name, and is a control (`decisions.md` item 9). The dot still marks only the failed row. *Measured 2026-11-29, without timestamps, in the built page:* at 375px **all four rows are cut** (each name gets 109–130px of the 172–238px it needs), so all four are controls and Tab stops. At 320px the same four. The frame is never wider than Home's Agent block card (432px), so even at 1280px the two passed reads are cut (215px of 238px) and are controls: decision 9's "a passed row isn't a control" holds at no width. `moments.spec.ts` checks the four at 375px.
 
 ## 4. Data model
 
@@ -397,7 +397,7 @@ The full list, with accessibility for each, is §1 and §2 of [`state-inventory.
 **Data:**
 
 - [ ] The export writes each duplicate payment's entry beside it in `kasane.json`, for Showing's tree.
-- [ ] [check] Which Recording rows are cut at 375px without timestamps, measured in the built page. Decision 9 already covers any that are, so this sets only which rows the test checks.
+- [x] Which Recording rows are cut at 375px without timestamps, measured in the built page: all four (§3.5, 2026-11-29).
 
 ## Conclusion
 

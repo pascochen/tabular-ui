@@ -350,6 +350,7 @@ Every route is prerendered to static HTML at build time.
 | `/foundations/density` | Density (§7): spacing tiers, control and row heights, shape, borders, shell widths | none; same shell as Color |
 | `/foundations/motion` | Motion (D9, 2026-11-24): feedback, an agent at work, what never moves, timing | none; same shell as Color |
 | `/getting-started` | Add components with the registry, add the tokens, set up the app root, use | none (D9) |
+| `/moments` | Moments (2026-11-29): one agent run in five scenes, a tab each, with `#asking` to `#recording` for the moments. Replaces the Kasane demo, `apps/demo` | none; `docs/explorations/five-moments-demo/build-brief.md` |
 | `/r/*` | Rewrite to `storybook.tabularui.com/r/*`, the shadcn registry | — |
 | anything else | 404 | none |
 
@@ -439,6 +440,13 @@ The wireframe's Surface 2, Rule, Text muted, Person mark, Inverse and State swat
 It also states that the site's own layout values are site-only (§7 of this spec).
 
 **Getting started.** *Registry only since 2026-10-28 (owner):* Tabular UI has no npm releases, so the page has one route, four steps quoted from `packages/ui/README.md`: add components with the registry (`pnpm dlx shadcn@latest add https://tabularui.com/r/all.json`), add the tokens, set up the app root, and use. The npm route ("Install the package") is removed.
+
+**Moments** (built 2026-11-28 to 11-29, PRs #235 to #239). The spec is `docs/explorations/five-moments-demo/build-brief.md`, with its decisions and state inventory beside it, and `bricks.md` the order it was built in. What the page holds, in brief:
+- The `h1` "Moments", its line, then a bar of the five moments, the foundational `Tabs`, in a sideways-scrolling strip on a phone with an edge fade on the side that hides a tab. The fragment names the moment, and a tab change replaces it, so Back leaves the page.
+- Each moment is a scene: a `ChatThread` over a `ChatComposer` in a panel as wide as Home's Agent block card, 3:4. Each runs on its own clock (`useRun`, `src/lib/run.ts`), and a still ink dot marks the next act (`Nudge`, `src/scene.tsx`), with the step as the control's description. Replay and "Next: {moment}" show once a scene is done. Each scene has its own error boundary.
+- Every component in a scene has a name tag above it, linking to its Storybook Docs page in a new tab, and `moments.spec.ts` checks every tag's story is in Storybook's `index.json`.
+- Under reduced motion, and in an automated browser, a run lands whole. Without JavaScript the five first frames show in order, each under its moment's `h2`, with no bar and no dot.
+- Every string is the brief's, and every figure comes from `kasane.json`. The proposal's entry is the Agent block card's own (`useProposal`, `src/proposal-entry.tsx`).
 
 **404.** One line saying the page doesn't exist, and links to Home and Components. *Changed 2026-10-28 (owner):* "Page not found", then "The link may be out of date, or the page may have moved.", and one filled button, "Browse components", to Home's grid as the hero's is. The line says why without blaming the visitor, and the button is the page's only action.
 

@@ -32,7 +32,10 @@ const panel = (page: Page) => page.getByRole('tabpanel');
 const scene = (page: Page, id: string) => page.locator(`[data-slot="scene"][data-moment="${id}"]`);
 const runButton = (page: Page, id: string) => scene(page, id).getByRole('button', { name: 'Run', exact: true });
 const footer = (page: Page, id: string) => scene(page, id).locator('[data-slot="scene-footer"]');
-const answer = /^Yes\. KUS paid supplier invoice MFL-58821 twice/;
+/** Recording's quickest way to done: Don't post. */
+const decline = (page: Page) => scene(page, 'recording').getByRole('button', { name: 'Don’t post' }).click();
+const failedStep = (page: Page) =>
+  scene(page, 'recording').locator('[data-slot="run-log-row"] button[aria-expanded][data-status="failed"]');
 
 /** Lets a run play on its clock: a run in an automated browser otherwise lands whole at once (brief §2). */
 async function asAVisitor(page: Page) {
@@ -228,7 +231,7 @@ test.describe('the footer', () => {
     await open(page, '/moments#recording');
     const box = () =>
       scene(page, 'recording').evaluate((el) => {
-        // Against the scene's own top: pressing Run may scroll the page.
+        // Against the scene's own top: a press may scroll the page.
         const top = el.getBoundingClientRect().top;
         const frame = el.querySelector('[data-slot="scene-frame"]')!.getBoundingClientRect();
         const foot = el.querySelector('[data-slot="scene-footer"]')!.getBoundingClientRect();
@@ -241,7 +244,7 @@ test.describe('the footer', () => {
       });
     await expect(footer(page, 'recording').getByRole('button')).toHaveCount(0);
     const before = await box();
-    await runButton(page, 'recording').click();
+    await decline(page);
     await expect(footer(page, 'recording').getByRole('button', { name: 'Replay Recording' })).toBeVisible();
     await expect(footer(page, 'recording').getByRole('button', { name: 'Start again: Asking' })).toBeVisible();
     expect(await box()).toEqual(before);
@@ -261,7 +264,7 @@ test.describe('the footer', () => {
 
   test('Recording’s reads “Start again: Asking”, and goes there', async ({ page }) => {
     await open(page, '/moments#recording');
-    await runButton(page, 'recording').click();
+    await decline(page);
     await footer(page, 'recording').getByRole('button', { name: 'Start again: Asking' }).click();
     await expect(tab(page, 'Asking')).toHaveAttribute('aria-selected', 'true');
     await expect(tab(page, 'Asking')).toBeFocused();
@@ -269,21 +272,20 @@ test.describe('the footer', () => {
 
   test('Replay goes back to the first frame, with focus on the first control', async ({ page }) => {
     await open(page, '/moments#recording');
-    await runButton(page, 'recording').click();
-    await expect(scene(page, 'recording').getByText(answer)).toBeVisible();
+    await decline(page);
+    await expect(scene(page, 'recording').getByText('AI · Not posted')).toBeVisible();
     await footer(page, 'recording').getByRole('button', { name: 'Replay Recording' }).click();
-    await expect(scene(page, 'recording').getByText(answer)).toHaveCount(0);
-    await expect(runButton(page, 'recording')).toBeEnabled();
-    await expect(runButton(page, 'recording')).toBeFocused();
+    await expect(scene(page, 'recording').getByText('AI · Awaiting review')).toBeVisible();
+    await expect(failedStep(page)).toBeFocused();
     await expect(footer(page, 'recording').getByRole('button')).toHaveCount(0);
   });
 
   test('a scene keeps its state while another moment is on show', async ({ page }) => {
     await open(page, '/moments#recording');
-    await runButton(page, 'recording').click();
+    await decline(page);
     await tab(page, 'Asking').click();
     await tab(page, 'Recording').click();
-    await expect(scene(page, 'recording').getByText(answer)).toBeVisible();
+    await expect(scene(page, 'recording').getByText('AI · Not posted')).toBeVisible();
   });
 });
 
@@ -297,8 +299,8 @@ test.describe('a scene that fails', () => {
     );
     await tab(page, 'Recording').click();
     await expect(panel(page).getByRole('alert')).toHaveCount(0);
-    await runButton(page, 'recording').click();
-    await expect(scene(page, 'recording').getByText(answer)).toBeVisible();
+    await decline(page);
+    await expect(scene(page, 'recording').getByText('AI · Not posted')).toBeVisible();
   });
 });
 
@@ -358,12 +360,12 @@ test.describe('the nudge dot', () => {
   });
 
   test('marks the next act, describes it, isn’t live, and doesn’t move', async ({ page }) => {
-    await open(page, '/moments#recording');
-    const s = scene(page, 'recording');
+    await open(page, '/moments#thinking');
+    const s = scene(page, 'thinking');
     const dot = s.locator('[data-slot="nudge-dot"]');
     await expect(dot).toHaveCount(1);
     // The step is the control's description, so it's read when the visitor reaches Run.
-    await expect(runButton(page, 'recording')).toHaveAccessibleDescription('Next: run the agent');
+    await expect(runButton(page, 'thinking')).toHaveAccessibleDescription('Next: run the agent');
     const facts = await dot.evaluate((el) => {
       const style = getComputedStyle(el);
       const box = el.getBoundingClientRect();
@@ -393,9 +395,10 @@ test.describe('the nudge dot', () => {
     expect(facts.hidden).toBe('true');
     expect(facts.focusable).toBe(false);
 
-    await runButton(page, 'recording').click();
-    await expect(dot).toHaveCount(0);
-    await expect(runButton(page, 'recording')).toHaveAccessibleDescription('');
+    // After the act, the dot moves on: Run is no longer marked or described.
+    await runButton(page, 'thinking').click();
+    await expect(runButton(page, 'thinking').locator('[data-slot="nudge-dot"]')).toHaveCount(0);
+    await expect(runButton(page, 'thinking')).toHaveAccessibleDescription('');
   });
 
   test('keeps its mark in forced colours', async ({ page }) => {
@@ -416,76 +419,36 @@ test.describe('the nudge dot', () => {
 });
 
 test.describe('a run', () => {
-  test('its parts arrive at their times, on the scene’s clock', async ({ page }) => {
-    await asAVisitor(page);
-    await page.clock.install();
-    await open(page, '/moments#recording');
-    await stopTheClock(page);
-    const s = scene(page, 'recording');
-    await runButton(page, 'recording').click();
-    // 0ms: the agent's turn, working, and Send has become Stop.
-    await expect(s.getByRole('log').getByText('Working…')).toBeVisible();
-    await expect(s.getByRole('button', { name: 'Stop responding' })).toBeVisible();
-    await page.clock.runFor(1199);
-    await expect(s.getByText(answer)).toHaveCount(0);
-    // 1200ms: the answer.
-    await page.clock.runFor(1);
-    await expect(s.getByText(answer)).toBeVisible();
-    await expect(s.getByRole('button', { name: 'Stop responding' })).toBeVisible();
-    await expect(footer(page, 'recording').getByRole('button')).toHaveCount(0);
-    // 2000ms: the end. Stop is gone, and the footer shows.
-    await page.clock.runFor(800);
-    await expect(s.getByRole('button', { name: 'Stop responding' })).toHaveCount(0);
-    await expect(footer(page, 'recording').getByRole('button', { name: 'Replay Recording' })).toBeVisible();
-  });
+  // Each scene's own timings are tested with the scene. These are the clock's rules.
+  const settled = (page: Page) => scene(page, 'thinking').getByText('Thought for 1s');
 
-  test('Stop holds what has arrived, and the footer shows', async ({ page }) => {
-    await asAVisitor(page);
+  test('in an automated browser, the whole run is in place on the first frame', async ({ page }) => {
     await page.clock.install();
-    await open(page, '/moments#recording');
+    await open(page, '/moments#thinking');
     await stopTheClock(page);
-    const s = scene(page, 'recording');
-    await runButton(page, 'recording').click();
-    await page.clock.runFor(600);
-    await s.getByRole('button', { name: 'Stop responding' }).click();
-    await expect(s.getByRole('log').getByText('Stopped', { exact: true })).toBeVisible();
-    await page.clock.runFor(5000);
-    await expect(s.getByText(answer)).toHaveCount(0);
-    await expect(footer(page, 'recording').getByRole('button', { name: 'Replay Recording' })).toBeVisible();
+    await runButton(page, 'thinking').click();
+    // The clock never moves: nothing here waited for a timer.
+    await expect(
+      scene(page, 'thinking').getByText('Ask before sending Midwest Freight Logistics LLC a recovery request'),
+    ).toBeVisible();
+    await expect(scene(page, 'thinking').getByRole('button', { name: 'Stop responding' })).toHaveCount(0);
   });
-
-  for (const how of ['reduced motion', 'an automated browser'] as const) {
-    test(`under ${how}, the whole run is in place on the first frame`, async ({ page }) => {
-      if (how === 'reduced motion') {
-        await asAVisitor(page);
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-      }
-      await page.clock.install();
-      await open(page, '/moments#recording');
-      await stopTheClock(page);
-      await runButton(page, 'recording').click();
-      // The clock never moves: nothing here waited for a timer.
-      await expect(scene(page, 'recording').getByText(answer)).toBeVisible();
-      await expect(footer(page, 'recording').getByRole('button', { name: 'Replay Recording' })).toBeVisible();
-    });
-  }
 
   test('a second press starts nothing', async ({ page }) => {
     await asAVisitor(page);
     await page.clock.install();
-    await open(page, '/moments#recording');
+    await open(page, '/moments#thinking');
     await stopTheClock(page);
-    const s = scene(page, 'recording');
-    await runButton(page, 'recording').dblclick();
+    await runButton(page, 'thinking').dblclick();
     await page.clock.runFor(600);
     // Locked, not removed: it keeps focus, and Enter on it does nothing. A press
-    // that got through would restart the clock and push the answer to 1800ms.
-    await runButton(page, 'recording').focus();
+    // that got through would restart the clock and push the reasoning's end to 1800ms.
+    await runButton(page, 'thinking').focus();
     await page.keyboard.press('Enter');
-    await expect(runButton(page, 'recording')).toBeFocused();
+    await expect(runButton(page, 'thinking')).toBeFocused();
     await page.clock.runFor(600);
-    await expect(s.getByText(answer)).toBeVisible();
-    await expect(s.getByRole('log').locator('[data-slot="agent-block"]')).toHaveCount(1);
+    await expect(settled(page)).toBeVisible();
+    await expect(scene(page, 'thinking').getByRole('log').locator('[data-slot="agent-block"]')).toHaveCount(1);
   });
 });
 
@@ -1119,5 +1082,165 @@ test.describe('Waiting', () => {
       await page.evaluate(() => document.activeElement?.closest('[data-slot="agent-block"]')?.textContent ?? ''),
     ).toContain('Send a recovery request');
     expect(await inView('a, button')).toBe(true);
+  });
+});
+
+const recording = (page: Page) => scene(page, 'recording');
+const runRows = (page: Page) => recording(page).locator('[data-slot="run-log-row"]');
+const said = (page: Page) => recording(page).locator('p[role="status"]');
+const postRow = (page: Page) => runRows(page).filter({ hasText: 'post reversal MFL-58821' });
+
+/** Recording's four rows, untimed, as the brief gives them (build-brief.md §3.5). */
+const recordingRows = [
+  ['passed', 'read supplier_invoices_fy2026_h1.csv', '0.8s'],
+  ['passed', 'read supplier_payments_fy2026_h1.csv', '0.8s'],
+  ['failed', 'read bank_export_kjp_2026-09.csv', '0.6s'],
+  ['agent-proposed', 'propose reversal MFL-58821', '1.2s'],
+] as const;
+
+test.describe('Recording', () => {
+  test('its first frame: the waiting proposal, the four rows, and the dot on the failed one', async ({ page }) => {
+    await open(page, '/moments#recording');
+    const l = log(page, 'recording');
+    await expect(l).toContainText('AI · Awaiting review');
+    await expect(recording(page).locator('[data-slot="proposal-entry"]')).toContainText('period 2026-10');
+    await expect(runRows(page)).toHaveCount(4);
+    for (const [i, [status, name, duration]] of recordingRows.entries()) {
+      const row = runRows(page).nth(i);
+      await expect(row.locator(`[data-status="${status}"]`).first()).toBeAttached();
+      await expect(row.locator('[data-slot="truncated-text"]')).toHaveText(name);
+      await expect(row).toContainText(duration);
+    }
+    expect(await dotOn(page, 'recording')).toMatchObject({ step: 'Next: open the failed step' });
+    await expect(failedStep(page)).toHaveAccessibleDescription(/Next: open the failed step/);
+    for (const name of ['AgentBlock', 'RunLogRow', 'StatusBadge']) {
+      await expect(l.getByRole('link', { name: `${name} in Storybook` })).toHaveCount(1);
+    }
+  });
+
+  test('the failed row opens in place to its exact detail, and the dot goes to Post entry', async ({ page }) => {
+    await open(page, '/moments#recording');
+    await failedStep(page).click();
+    await expect(failedStep(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(failedStep(page)).toBeFocused();
+    await expect(recording(page).locator('[data-slot="run-log-detail"]')).toContainText(
+      'Couldn’t read the columns in bank_export_kjp_2026-09.csv: it has no header row.',
+    );
+    expect(await dotOn(page, 'recording')).toEqual({ control: 'Post entry', step: 'Next: post the entry' });
+  });
+
+  test('Post: the new row runs, then passes at 1000ms with its check drawn, and says so once', async ({ page }) => {
+    await asAVisitor(page);
+    await page.clock.install();
+    await open(page, '/moments#recording');
+    await stopTheClock(page);
+    await recording(page).getByRole('button', { name: 'Post entry' }).click();
+    const l = log(page, 'recording');
+    await expect(l).toContainText('AI · Posted');
+    await expect(l).toContainText('posted by you');
+    await expect(recording(page).locator('[data-slot="proposal-entry"]')).toBeFocused();
+    // It mounts running: a row mounted passed would never draw its check (decisions.md, check 7).
+    await expect(postRow(page).locator('[data-status="running"]').first()).toBeAttached();
+    const row = await postRow(page).elementHandle();
+    await expect(said(page)).toHaveText('');
+    await page.clock.runFor(999);
+    await expect(postRow(page).locator('[data-status="running"]').first()).toBeAttached();
+    await page.clock.runFor(1);
+    await expect(postRow(page).locator('[data-status="passed"]').first()).toBeAttached();
+    await expect(postRow(page)).toContainText('1.0s');
+    await expect(postRow(page).locator('[data-ticked]')).toHaveCount(1);
+    // The same row, updated in place: its key is stable.
+    expect(await row!.evaluate((el) => el.isConnected)).toBe(true);
+    await expect(said(page)).toHaveText('Posted. Run log updated.');
+    await expect(footer(page, 'recording').getByRole('button', { name: 'Start again: Asking' })).toBeVisible();
+    // Held, then emptied, so it isn't read twice.
+    await page.clock.runFor(7000);
+    await expect(said(page)).toHaveText('');
+  });
+
+  test('under reduced motion, Post lands the row passed, and the mark swaps without being drawn', async ({ page }) => {
+    await asAVisitor(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/moments#recording');
+    await recording(page).getByRole('button', { name: 'Post entry' }).click();
+    await expect(postRow(page).locator('[data-status="passed"]').first()).toBeAttached();
+    await expect(postRow(page).locator('[data-ticked]')).toHaveCount(0);
+    await expect(said(page)).toHaveText('Posted. Run log updated.');
+  });
+
+  test('Don’t post: a skipped row, “declined by you”, said once', async ({ page }) => {
+    await page.clock.install();
+    await open(page, '/moments#recording');
+    await stopTheClock(page);
+    await decline(page);
+    const l = log(page, 'recording');
+    await expect(l).toContainText('AI · Not posted');
+    await expect(l).toContainText('declined by you');
+    await expect(postRow(page).locator('[data-status="skipped"]').first()).toBeAttached();
+    await expect(said(page)).toHaveText('Not posted. Run log updated.');
+    await expect(footer(page, 'recording').getByRole('button', { name: 'Start again: Asking' })).toBeVisible();
+    expect(await dotOn(page, 'recording')).toBeNull();
+    await page.clock.runFor(7000);
+    await expect(said(page)).toHaveText('');
+  });
+
+  test('at 375px every cut row is a Tab stop that opens in place to its whole name', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 800 });
+    await open(page, '/moments#recording');
+    // Measured 2026-11-29: at 375px all four names are cut (build-brief.md §3.5).
+    const cut = await runRows(page).evaluateAll((rows) =>
+      rows
+        .map((row, i) => {
+          const t = row.querySelector<HTMLElement>('[data-slot="truncated-text"]')!;
+          return t.scrollWidth > t.clientWidth ? i : -1;
+        })
+        .filter((i) => i >= 0),
+    );
+    expect(cut).toEqual([0, 1, 2, 3]);
+    for (const i of cut) {
+      const control = runRows(page).nth(i).locator('button[aria-expanded]');
+      await expect(control).toHaveAttribute('tabindex', '0');
+      await control.click();
+      await expect(control).toHaveAttribute('aria-expanded', 'true');
+      await expect(runRows(page).nth(i).locator('[data-slot="run-log-detail"]')).toContainText(recordingRows[i][1]);
+    }
+    // The dot marks the failed row only, whatever else is a control.
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
+    expect(await recording(page).locator('[data-slot="nudge-dot"]').count()).toBe(1);
+    await expect(failedStep(page).locator('[data-slot="nudge-dot"]')).toHaveCount(1);
+  });
+
+  test('typed text gets the scoped reply', async ({ page }) => {
+    await open(page, '/moments#recording');
+    await field(page, 'recording').fill('Who approved it?');
+    await page.keyboard.press('Enter');
+    await expect(
+      log(page, 'recording').getByText('This demo answers one question. Replay to see it again.', { exact: true }),
+    ).toBeVisible();
+  });
+});
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('the five first frames are in order, each under its h2, with no bar and no dot', async ({ page }) => {
+    await page.goto('/moments');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(moments.map(([, title]) => title));
+    for (const [i, [id, title, line]] of moments.entries()) {
+      const section = page.locator('[role="tabpanel"]').nth(i);
+      await expect(section.getByRole('heading', { level: 2 })).toHaveText(title);
+      await expect(section.getByRole('heading', { level: 2 })).toBeVisible();
+      await expect(section.getByText(line, { exact: true })).toBeVisible();
+      await expect(scene(page, id).locator('[data-slot="scene-frame"]')).toBeVisible();
+    }
+    await expect(page.locator('[data-slot="moments-strip"]')).toBeHidden();
+    await expect(page.locator('[data-slot="nudge-dot"]')).toHaveCount(0);
+    // Each first frame, as the scenes open on.
+    await expect(scene(page, 'asking')).toContainText('Did we pay any supplier invoice twice?');
+    await expect(scene(page, 'thinking').getByRole('button', { name: 'Run', exact: true })).toBeVisible();
+    await expect(scene(page, 'showing')).toContainText('was entered twice');
+    await expect(scene(page, 'waiting')).toContainText('September is closed. Where should the reversal go?');
+    await expect(scene(page, 'recording')).toContainText('propose reversal MFL-58821');
   });
 });

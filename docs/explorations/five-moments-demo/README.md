@@ -1,6 +1,6 @@
 # Five-moments demo: planning
 
-2026-11-27. The owner wants to replace the Kasane demo (`apps/demo`) with a page of the five moments of an agent run: Asking, Thinking, Showing, Waiting and Recording. Each moment is an interactive scene, where the visitor can see how the agent runs. **Nothing is built yet.** These are the planning notes, decided with the owner. The page to build is [`build-brief.md`](build-brief.md).
+2026-11-27. The owner wants to replace the Kasane demo (`apps/demo`) with a page of the five moments of an agent run: Asking, Thinking, Showing, Waiting and Recording. Each moment is an interactive scene, where the visitor can see how the agent runs. These are the planning notes, decided with the owner. The page to build is [`build-brief.md`](build-brief.md). **The page is built** at `/moments` on the site (2026-11-29, `bricks.md` stages 1 to 3). Retiring `apps/demo`, stage 4, is next.
 
 Methods from the UX + AI library (Ileana Marcut) were run in this order, with her AI product principles as the standing bar:
 
@@ -28,6 +28,6 @@ Still to run, on a working draft: **Quick clarity check** and **Heuristic critiq
 ## What is still open
 
 - `AttachmentRow`'s "the file name is the link" appears in no scene ([`showing.md`](showing.md), R5).
-- Waiting's keyboard path after each new turn passes on reading the code. Confirm it in the built demo (`bricks.md`, brick 32).
+- ~~Waiting's keyboard path after each new turn passes on reading the code. Confirm it in the built demo.~~ Settled in #238 (brick 32): after each turn, the next Tab stop is the new turn, and `moments.spec.ts` checks it.
 - ~~`ToolGroup` would read a stopped run as done, and the summary after a stop has no copy yet.~~ Settled in #232 (brick 1): a stopped group is `stopped`, and its line is the stopped call's own words, so it needs no new copy.
 - Retiring `apps/demo` is decided (`build-brief.md` §7): `demo.tabularui.com` redirects to `/moments`, the site's links become "Moments" in the same tab, the fixture export moves out before the app and its Vercel project are deleted, and the page uses the site's `og.png`. It's one PR after the page ships.
