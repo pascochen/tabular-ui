@@ -43,6 +43,8 @@ export const pages = {
   density: { href: '/foundations/density', label: 'Density', live: true },
   // The fourth Foundations page (owner, 2026-11-24): docs/explorations/motion-page-spec.md.
   motion: { href: '/foundations/motion', label: 'Motion', live: true },
+  // The five moments of one agent run, a scene each (docs/explorations/five-moments-demo/build-brief.md).
+  moments: { href: '/moments', label: 'Moments', live: true },
 } as const;
 
 /** A built component's own page (docs/site.md §3). */
