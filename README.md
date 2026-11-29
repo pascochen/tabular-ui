@@ -4,7 +4,7 @@
 
 React components for software where an AI agent does the work and a person signs it off: finance, data and operations tools. They show how the agent reasoned, what it proposes and what a person approved, and they come with the dense tables, run logs, metric tiles and lineage views those tools are made of.
 
-**[Try the demo](https://demo.tabularui.com)** · **[Browse every component in Storybook](https://storybook.tabularui.com)** · **[Read the guide on tabularui.com](https://tabularui.com/getting-started)**
+**[See the five moments](https://tabularui.com/moments)** · **[Browse every component in Storybook](https://storybook.tabularui.com)** · **[Read the guide on tabularui.com](https://tabularui.com/getting-started)**
 
 ## Is it for you?
 

@@ -538,38 +538,58 @@ test.describe('the wordmark', () => {
   });
 });
 
-test.describe('the demo', () => {
-  const demo = 'https://demo.tabularui.com';
-
-  // Owner, 2026-11-04: the demo is live, so its actions are links. Where it goes
-  // in the nav is still to decide (docs/site.md §4), so the nav has none.
-  test('is a link in the hero, the closing band and the footer, absent from the nav, and "soon" nowhere', async ({
+test.describe('the five moments', () => {
+  // build-brief.md §7, "Retiring apps/demo" (owner, 2026-11-28): the demo's actions
+  // lead to /moments, on this site, in the same tab. Nothing links to the old demo.
+  test('the hero, the closing band and the footer lead to /moments in the same tab, and the nav has none', async ({
     page,
+    request,
   }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
-    await expect(page.getByRole('navigation', { name: 'Main' })).not.toContainText('Demo');
+    await expect(page.getByRole('navigation', { name: 'Main' })).not.toContainText('Moments');
     for (const section of ['hero-title', 'closing-title']) {
-      const action = page.locator(`section[aria-labelledby="${section}"]`).getByRole('link', { name: 'Open the demo' });
-      await expect(action).toHaveAttribute('href', demo);
+      const action = page
+        .locator(`section[aria-labelledby="${section}"]`)
+        .getByRole('link', { name: 'See the five moments', exact: true });
+      await expect(action).toHaveAttribute('href', '/moments');
+      await expect(action).not.toHaveAttribute('target', /.*/);
     }
-    await expect(
-      page.getByRole('contentinfo').getByRole('list', { name: 'Live' }).getByRole('link', { name: 'Demo' }),
-    ).toHaveAttribute('href', demo);
-    await expect(page.getByRole('button', { name: 'Demo (soon)' })).toHaveCount(0);
-    await expect(page.getByText('Demo (soon)')).toHaveCount(0);
+    const footer = page
+      .getByRole('contentinfo')
+      .getByRole('list', { name: 'Live' })
+      .getByRole('link', { name: 'Moments' });
+    await expect(footer).toHaveAttribute('href', '/moments');
+    await expect(footer).not.toHaveAttribute('target', /.*/);
+    await expect(page.getByRole('link', { name: /demo/i })).toHaveCount(0);
+    for (const route of routes)
+      expect(await (await request.get(route)).text(), route).not.toContain('demo.tabularui.com');
   });
 
-  // D7: the count, the company and the role come from data/kasane.json. Spelled
-  // out here so that data which no longer reads this way fails.
-  test('is what the closing band describes, from the data', async ({ page }) => {
+  // Links already shared still land (brick 42): once demo.tabularui.com points at this project,
+  // every path on it redirects permanently (308) to /moments. Checked live with curl when it does.
+  test('vercel.json sends every path on the old demo host to /moments, permanently', () => {
+    const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')) as {
+      redirects: { source: string; has?: { type: string; value: string }[]; destination: string; permanent: boolean }[];
+    };
+    const rule = config.redirects.find((r) =>
+      r.has?.some((h) => h.type === 'host' && h.value === 'demo.tabularui.com'),
+    );
+    expect(rule).toEqual({
+      source: '/:path*',
+      has: [{ type: 'host', value: 'demo.tabularui.com' }],
+      destination: 'https://tabularui.com/moments',
+      permanent: true,
+    });
+  });
+
+  // The band names /moments in its own words: the page's line and the site's Kasane sentence (owner, 2026-11-29).
+  test('is what the closing band describes', async ({ page }) => {
     await page.goto('/');
     const band = page.locator('section[aria-labelledby="closing-title"]');
-    await expect(band.getByRole('heading', { level: 2 })).toHaveText(
-      'Four agents checked a finance team’s books and raised four issues for you to decide',
-    );
+    await expect(band.getByRole('heading', { level: 2 })).toHaveText('One agent run, in five moments');
     await expect(band.getByRole('paragraph')).toHaveText(
-      'Kasane is a fictional printer maker. Its team works in channels, like Slack, and you play its controller.',
+      'Kasane is a fictional printer maker. Each moment waits for you.',
     );
   });
 });
@@ -778,7 +798,7 @@ test.describe('the footer', () => {
     const column = (name: string) => footer.getByRole('list', { name });
     await expect(column('Guide').getByRole('listitem')).toHaveText(['Components', 'Vocabulary', 'Get started']);
     await expect(column('Foundations').getByRole('listitem')).toHaveText(['Color', 'Typography', 'Density', 'Motion']);
-    await expect(column('Live').getByRole('listitem')).toHaveText([/^Demo/, /^Storybook/]);
+    await expect(column('Live').getByRole('listitem')).toHaveText(['Moments', /^Storybook/]);
     await expect(column('About').getByRole('listitem')).toHaveText([/^LinkedIn/, /^MIT license/, /^GitHub/]);
     const about = column('About');
     for (const [name, href] of [

@@ -210,6 +210,14 @@ Specimens below the first screen play once as they scroll into view, from a fram
 | Line | Kasane is a fictional printer maker. Its team works in channels, like Slack, and you play its controller. | "Kasane": `company.name` in `kasane.json`; "controller": the last word of the visitor's title in `apps/demo/data/people.json` (`visitor`, Group Controller), exported as `company.visitor.title` and set in lowercase |
 | Action | Open the demo ↗ | The arrow is `aria-hidden`; the link's name is "Open the demo (opens in a new tab)" |
 
+*Changed 2026-11-29 (owner), when `/moments` replaced the demo:* the band describes the five moments, in the page's own words, and its action leads there, in the same tab. The table above is the copy until then.
+
+| Slot | Copy | Source |
+|---|---|---|
+| Heading | One agent run, in five moments | `/moments`' own line, without its second sentence |
+| Line | Kasane is a fictional printer maker. Each moment waits for you. | "Kasane": `company.name` in `kasane.json`. The first sentence is the site's; the second is `/moments`' |
+| Action | See the five moments | To `/moments`, in the same tab, as the hero's is (build-brief.md §7) |
+
 Changed 2026-11-04 (owner): the band names the four agents and the controller, the visitor's role in the demo's workspace. It replaces the first version's copy (Head of FP&A, 20 files, the duplicate payment above).
 
 - **The band closes Home only.** Other pages end at the footer.
@@ -304,7 +312,7 @@ Site-only, and staying in `apps/site`: `Rail`, `Section`, `SectionHeader`, `Exte
 
 **A4. CI (§10):** a `site_only` flag in `ci.yml`'s Scope step. A site-only PR skips the library suites. Every other non-docs PR adds the site build and the site tests. `Verify` stays the one required check, and nothing is renamed.
 
-**A5. Fixture export:** `apps/demo/scripts/export-fixtures.mjs` also writes `apps/site/data/*.json` (§5): the two duplicate entries, the operating bridge, the files' names and sizes, the agent count, the visitor's title, and the next KUS October journal number.
+**A5. Fixture export:** `scripts/export-fixtures.mjs` (in `apps/demo` until 2026-11-29) also writes `apps/site/data/*.json` (§5): the two duplicate entries, the operating bridge, the files' names and sizes, the agent count, the visitor's title, and the next KUS October journal number.
 - Entries are numbered per entity per month (`JE-KUK-2608-00055`). The script takes the highest number in KUS's open month from the journal and adds one, and stops if the journal's IDs no longer follow that form. *Corrected 2026-10-26:* this spec first assumed October had no entries yet, so `JE-KUS-2610-00001`. The `october-open` gap means October has no month-end entries; its daily entries run to 15 Oct, 39 of them for KUS, so the first export wrote `JE-KUS-2610-00040`. Assuming would have shipped a number that already exists.
 - The export needs the full dataset, `demo/` included: a copy without it stops at its first check. Run against the right copy, the export reproduces every file already in the repo byte for byte. That is the check that the dataset is the one the repo was generated from.
 - It reads the full Kasane dataset, which lives outside the repo, so the owner runs it, once the change lands and before PR 4.
@@ -368,6 +376,8 @@ Layout comes from each wireframe frame. This section records what the frames don
 - The hero: heading, lead, two actions, and the teaser specimen (D5, D6). Heading and lead are owner copy, 2026-10-27: "A design system for the human in the loop" and "Components that show how the agent reasoned, what it proposes and what a person approved." Until then the heading was principle 1's line, "An agent stops before anything that posts to the ledger.", which stays on Principles, and without its period as Agent block's decision. *Changed 2026-11-16 (owner):* the text block is centred against the specimen, and the hero's proposed journal entry shows its two ledger lines, account, debit and credit, from `duplicatePayment.reversal` in `kasane.json`, with no totals row (D11 keeps the site's one double rule on Lineage tree's page). The Agent block card keeps the one-line amount: at 1024px it is too narrow for three columns.
 - The component grid, the Components page's content below (`#components`).
 - The closing band (D7).
+
+*Changed 2026-11-29 (owner), when `/moments` replaced the Kasane demo:* the hero's first action and the closing band's read "See the five moments" and lead to `/moments` in the same tab, where they read "Open the demo ↗" and opened `demo.tabularui.com` in a new tab. The footer's Live column lists Moments, a page of this site, in place of Demo ↗. `DemoAction` became `MomentsAction`, and `external.demo` is gone.
 
 The outline ("3 principles", "5 moments", "15 components"), the principles cards and the moments section were removed. The outline mixed two in-page anchors with a link to another page, and the grid already groups the components by moment. The principles keep their page, now in the nav. Counts are computed from the component list (§5), never typed.
 

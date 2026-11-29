@@ -452,7 +452,7 @@ export default defineConfig([
   },
   {
     // Kasane fixtures (packages/ui/src/fixtures/, generated from the Kasane dataset by
-    // apps/demo/scripts/export-fixtures.mjs) are story data. Library code that
+    // scripts/export-fixtures.mjs) are story data. Library code that
     // imported them would ship a fictional company to every consuming app.
     files: ['packages/ui/src/**/*.{ts,tsx}'],
     ignores: ['packages/ui/src/**/*.stories.tsx', 'packages/ui/src/fixtures/**'],

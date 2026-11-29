@@ -6,6 +6,12 @@
   "outputDirectory": "build/client",
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "demo.tabularui.com" }],
+      "destination": "https://tabularui.com/moments",
+      "permanent": true
+    },
+    {
       "source": "/components",
       "destination": "/components/chat-starter",
       "permanent": false

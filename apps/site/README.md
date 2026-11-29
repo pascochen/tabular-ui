@@ -45,7 +45,7 @@ Nothing the site shows is typed twice. Each kind of content is read from the fil
 | Each built component's usage snippet | The first `tsx` block in its README, `packages/ui/src/components/product/<Name>/README.md` |
 | Getting started's commands | `packages/ui/README.md`, by `##` section |
 | Colour, type and spacing values | `tabular-ui/theme.css` and `docs/palette.json`, parsed at build time (`src/tokens-parse.ts`) |
-| Every Kasane figure, ID, file name and date | `data/kasane.json`, written by `apps/demo`'s `export-fixtures` script. `tests/data.spec.ts` fails if `src/` types a figure. |
+| Every Kasane figure, ID, file name and date | `data/kasane.json`, written by `scripts/export-fixtures.mjs` at the repo root. `tests/data.spec.ts` fails if `src/` types a figure. |
 
 ## Pages, metadata and links
 

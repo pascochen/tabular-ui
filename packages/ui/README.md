@@ -2,7 +2,7 @@
 
 Dense React components and design tokens for finance and operations data tools: tables, run logs, metric tiles, lineage, and the agent-authored blocks, plans and chat around them. Built on Base UI and Tailwind CSS v4.
 
-[Storybook](https://storybook.tabularui.com) · [Demo](https://demo.tabularui.com) · [Source](https://github.com/pascochen/tabular-ui)
+[Storybook](https://storybook.tabularui.com) · [Moments](https://tabularui.com/moments) · [Source](https://github.com/pascochen/tabular-ui)
 
 ## Install
 

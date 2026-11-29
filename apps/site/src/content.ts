@@ -54,9 +54,6 @@ export function componentPage(name: string): string {
 
 export const external = {
   storybook: { href: 'https://storybook.tabularui.com', label: 'Storybook' },
-  // Live since 2026-11-04 (owner): every demo action is a link. Set to false,
-  // each one shows "Demo (soon)", disabled.
-  demo: { href: 'https://demo.tabularui.com', label: 'Demo', ready: true as boolean },
   github: { href: 'https://github.com/pascochen/tabular-ui', label: 'GitHub' },
   // The Figma library on Figma Community, in the nav since 2026-11-18 (owner).
   figma: { href: 'https://www.figma.com/community/file/1705066085945415032', label: 'Figma' },
@@ -68,9 +65,6 @@ export const external = {
 
 /** A link to another site opens a new tab (owner, 2026-11-05). Spread it on the `<a>`, with ExternalMark inside. */
 export const newTab = { target: '_blank', rel: 'noreferrer' } as const;
-
-/** The demo's label while it isn't ready (owner, 2026-10-26). */
-export const demoSoonLabel = `${external.demo.label} (soon)`;
 
 // ---------------------------------------------------------------------------
 // Components
