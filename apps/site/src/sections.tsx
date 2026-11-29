@@ -1,9 +1,9 @@
 import { buttonVariants } from 'tabular-ui';
 
-import { DemoAction } from './components/demo-action';
+import { MomentsAction } from './components/moments-action';
 import { Rail, Section } from './components/layout';
 import { componentGrid, pages } from './content';
-import { closingBand, kasane } from './data';
+import { kasane } from './data';
 import { HeroSheet } from './hero-sheet';
 
 /** Home's hero and closing band (wireframe `76:23`, mobile `77:96`). The component grid between them is in component-grid.tsx. */
@@ -31,7 +31,7 @@ export function HeroSection() {
             Components that show how the agent reasoned, what it proposes and what a person approved.
           </p>
           <div className="flex flex-wrap gap-[var(--gap-inline)]">
-            <DemoAction label="Open the demo" />
+            <MomentsAction label="See the five moments" />
             {pages.components.live ? (
               <a href={componentGrid} className={buttonVariants({ size: 'lg', variant: 'outline' })}>
                 Browse components
@@ -60,14 +60,12 @@ export function ClosingBand() {
             id="closing-title"
             className="text-site-heading-sm font-medium text-balance text-text-primary md:text-site-heading"
           >
-            {closingBand.agents} agents checked a finance team’s books and raised {closingBand.findings} issues for you
-            to decide
+            One agent run, in five moments
           </h2>
           <p className="max-w-[var(--site-w-prose)] text-site-lead text-balance text-text-secondary">
-            {kasane.company.name} is a fictional printer maker. Its team works in channels, like Slack, and you play its{' '}
-            {closingBand.role}.
+            {kasane.company.name} is a fictional printer maker. Each moment waits for you.
           </p>
-          <DemoAction label="Open the demo" />
+          <MomentsAction label="See the five moments" />
         </Rail>
       </div>
     </Section>

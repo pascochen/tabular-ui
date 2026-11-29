@@ -1,9 +1,9 @@
 import kasane from '../data/kasane.json';
-import { isCurrency, money, numberWord } from './lib/format';
+import { isCurrency, money } from './lib/format';
 
 /**
  * Every Kasane figure, ID, file name and date the site shows comes from here:
- * data/kasane.json, written by apps/demo/scripts/export-fixtures.mjs from the
+ * data/kasane.json, written by scripts/export-fixtures.mjs (repo root) from the
  * Kasane dataset (docs/site.md §5). Nothing in src/ types a figure.
  */
 export { kasane };
@@ -50,18 +50,6 @@ const step = (id: string) => {
 export const h1Gap = {
   shortfall: bridge.budget - bridge.actual,
   exchangeRates: -(step('fx-subsidiaries') + step('fx-intercompany')),
-};
-
-/**
- * The closing band's specifics (docs/site.md D7): the demo's agent and finding
- * counts as words, and the visitor's role, the title's last word in lowercase ("Group
- * Controller" reads "controller"). tests/pages.spec.ts asserts the sentence, so
- * a title that doesn't read this way fails there.
- */
-export const closingBand = {
-  agents: numberWord(kasane.agents, { capitalize: true }),
-  findings: numberWord(kasane.findings),
-  role: kasane.company.visitor.title.split(' ').at(-1)?.toLowerCase(),
 };
 
 /** A file's name, failing the build if the export stops producing it. */

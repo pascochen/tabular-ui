@@ -1,10 +1,10 @@
 import { useId } from 'react';
 
-import { demoSoonLabel, external, newTab, pages } from '../content';
+import { external, newTab, pages } from '../content';
 import { standaloneLink } from '../lib/styles';
 import { ExternalMark, Rail } from './layout';
 
-type FooterLink = { href: string; label: string; external?: boolean; soon?: boolean };
+type FooterLink = { href: string; label: string; external?: boolean };
 
 /**
  * The footer's columns (docs/site.md §4, "Shared"). A link to a page that
@@ -33,10 +33,9 @@ const columns: { title: string; links: FooterLink[] }[] = [
     // Named "Try it" until 2026-11-15 (owner): it was the only heading that gave an instruction.
     title: 'Live',
     links: [
-      // While the demo isn't ready, its entry is text, not a link (owner, 2026-10-26).
-      external.demo.ready
-        ? { href: external.demo.href, label: external.demo.label, external: true }
-        : { href: external.demo.href, label: demoSoonLabel, soon: true },
+      // The five moments, on this site, since the Kasane demo was retired (2026-11-29). It was
+      // "Demo ↗", to the Kasane demo in a new tab.
+      { href: pages.moments.href, label: pages.moments.label },
       { href: external.storybook.href, label: external.storybook.label, external: true },
     ],
   },
@@ -60,14 +59,10 @@ function FooterColumn({ title, links }: { title: string; links: FooterLink[] }) 
       <ul role="list" aria-labelledby={id} className="flex flex-col gap-[var(--gap-control-icon)]">
         {links.map((link) => (
           <li key={link.href}>
-            {link.soon ? (
-              <span className="text-site-small text-text-secondary">{link.label}</span>
-            ) : (
-              <a href={link.href} {...(link.external ? newTab : {})} className={`${standaloneLink} text-site-small`}>
-                {link.label}
-                {link.external ? <ExternalMark /> : null}
-              </a>
-            )}
+            <a href={link.href} {...(link.external ? newTab : {})} className={`${standaloneLink} text-site-small`}>
+              {link.label}
+              {link.external ? <ExternalMark /> : null}
+            </a>
           </li>
         ))}
       </ul>
