@@ -4,7 +4,9 @@ import { pageMeta } from '../lib/meta';
 import { MomentsBar } from '../moments';
 import type { Route } from './+types/moments';
 
-const line = 'One agent run, in five moments. Each one waits for you.';
+// "Starts fresh" since 2026-11-29 (owner): each scene opens at its own first frame, so a
+// decision made in one isn't in the next, and the line says so.
+const line = 'One agent run, in five moments. Each one starts fresh and waits for you.';
 
 export const meta: Route.MetaFunction = () =>
   pageMeta({ title: 'Moments · Tabular UI', description: line, path: pages.moments.href });

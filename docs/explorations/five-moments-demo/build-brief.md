@@ -57,7 +57,7 @@ Each scene's acts and responses are in §3, in order. The rules that apply to al
 |---|---|---|
 | `<title>` | "Moments · Tabular UI" | The site's pattern, "{Page} · Tabular UI", as every route's `meta` has it |
 | Heading (`h1`) | "Moments" | |
-| One line under it | "One agent run, in five moments. Each one waits for you." | |
+| One line under it | "One agent run, in five moments. Each one starts fresh and waits for you." | "Starts fresh" added 2026-11-29 (owner), after the heuristic critique: each scene opens at its own first frame, so a decision made in one isn't in the next |
 | The bar | `Tabs`, horizontal, five triggers: "Asking", "Thinking", "Showing", "Waiting", "Recording" | Below 391px of room, the list sits in a sideways-scrolling strip with an edge fade on whichever side hides a tab (`decisions.md` item 13) |
 | The moment's line | The `line` from `moments` in `src/content.ts`, exactly: "Suggested questions, the box you type in, and the conversation." / "The agent’s plan and reads, as it works." / "What an answer rests on, down to the entry." / "Where the run stops until you answer or approve." / "The run’s log and where it stands." | `--color-text-secondary` |
 | The scene | One `ChatThread` above one `ChatComposer`, in a bordered frame the width of Home's Agent block card | The composer sits in every scene, idle unless the scene uses it |
@@ -77,6 +77,7 @@ Each scene's acts and responses are in §3, in order. The rules that apply to al
 **The nudge dot.**
 
 - **Look:** a 6px round dot (`--radius-full`) filled with `--color-fill-interactive`, with `forced-colors:bg-[CanvasText]`, set `--gap-control-icon` (6px) before the control it marks.
+- **Inside the thread** (changed 2026-11-29, after the heuristic critique): the dot sits centred in the thread's left gutter (`--pad-page-x`), level with the control, because before the control it landed on an agent block's rail or on the word beside an inline control. A step that arms with its control out of the thread's view scrolls the thread to it, until the visitor scrolls the thread themselves.
 - **Hidden text:** an `sr-only` span beside the control reads "Next: {step}", with the step named in each scene's table.
 - **Accessibility:** it isn't a live region, and it takes no focus. It's built in the page, not in the library.
 

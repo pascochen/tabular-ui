@@ -15,6 +15,7 @@ import { Button } from 'tabular-ui';
 import { ExternalMark } from './components/layout';
 import { moments, newTab, storybookDocs } from './content';
 import { cn } from './lib/cn';
+import { instantRuns } from './lib/run';
 import { panel, standaloneLink } from './lib/styles';
 import { ReplayButton } from './playback';
 
@@ -266,9 +267,16 @@ export const replayControl = '[data-slot="scene-footer"] button[aria-label^="Rep
  * - 6px and round, as `StatusDot`'s dot, in the primary action's ink, so it adds
  *   no hue. In forced colours it takes `CanvasText`: a mark drawn only by
  *   `background` is gone there otherwise (failure log).
- * - It's drawn inside the control (or its `data-nudge-anchor`), outside its
- *   border box, `--gap-control-icon` before it, so the control never moves and
- *   the dot scrolls with it.
+ * - Outside the thread, it's drawn inside the control (or its
+ *   `data-nudge-anchor`), outside its border box, `--gap-control-icon` before
+ *   it, so the control never moves and the dot scrolls with it.
+ * - Inside the thread, it's drawn in the thread's left gutter, level with the
+ *   control, and scrolls with it. Before the control, it landed on an agent
+ *   block's rail or on the words beside an inline control (the heuristic
+ *   critique, 2026-11-29). When the step arms with its control out of the
+ *   thread's view, the thread scrolls to it: at the end of Thinking's run the
+ *   reasoning line was above the fold, so no dot showed.
+ * - The control it marks carries `data-nudge-target` while it does.
  * - The step, "Next: {step}", is the control's description (`aria-describedby`),
  *   so it's read when the visitor reaches the control. Its text sits outside
  *   the thread, which is a live region (`role="log"`), so it's never announced.
@@ -277,7 +285,7 @@ export const replayControl = '[data-slot="scene-footer"] button[aria-label^="Rep
  *   (state-inventory §1, "First paint").
  */
 export function Nudge({
-  step,
+  step: stepText,
   target,
   describes,
   align = 'center',
@@ -335,15 +343,109 @@ export function Nudge({
     };
   }, [control, described, id]);
 
+  // Inside the thread, the gutter: the thread's own scroll container is the
+  // dot's containing block (it has layout containment), so the dot scrolls with
+  // the turns. The items can't hold it: each has paint containment.
+  const viewport = control?.closest<HTMLElement>('[data-message-scroller-viewport]') ?? null;
+  const [top, setTop] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (!control || !viewport) return;
+    const place = () => {
+      const box = control.getBoundingClientRect();
+      const frame = viewport.getBoundingClientRect();
+      const lineHeight = parseFloat(getComputedStyle(control).lineHeight);
+      const offset = align === 'first-line' && lineHeight ? lineHeight / 2 : box.height / 2;
+      const y = box.top - frame.top - viewport.clientTop + viewport.scrollTop + offset;
+      setTop((prev) => (prev === y ? prev : y));
+    };
+    place();
+    // Anything that moves the control changes a size: the turns above it, the
+    // control itself as it opens, or the thread.
+    const watch = new ResizeObserver(place);
+    watch.observe(viewport);
+    watch.observe(control);
+    if (viewport.firstElementChild) watch.observe(viewport.firstElementChild);
+    return () => watch.disconnect();
+  }, [control, viewport, align]);
+
+  useEffect(() => {
+    if (!control) return;
+    control.setAttribute('data-nudge-target', '');
+    return () => control.removeAttribute('data-nudge-target');
+  }, [control]);
+
+  // A step that arms out of view brings the thread to it. The thread pins itself
+  // to its last turn as turns grow, which can carry the control back out, so
+  // this checks again whenever the turns change size, until the visitor moves
+  // the thread themselves.
+  useEffect(() => {
+    if (!control || !viewport) return;
+    const content = viewport.firstElementChild;
+    let theirs = false;
+    let frame = 0;
+    const reveal = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (theirs) return;
+        const box = control.getBoundingClientRect();
+        const view = viewport.getBoundingClientRect();
+        if (box.height === 0 || (box.top >= view.top && box.bottom <= view.bottom)) return;
+        // The thread's own top and bottom padding, read from the page: the space a turn keeps from the edge.
+        const air = content ? parseFloat(getComputedStyle(content).paddingTop) || 0 : 0;
+        const by = box.top < view.top ? box.top - view.top - air : box.bottom - view.bottom + air;
+        viewport.scrollBy({ top: by, behavior: instantRuns() ? 'instant' : 'smooth' });
+      });
+    };
+    const mine = () => (theirs = true);
+    const intents = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    for (const intent of intents) viewport.addEventListener(intent, mine, { passive: true });
+    reveal();
+    const watch = new ResizeObserver(reveal);
+    watch.observe(viewport);
+    if (content) watch.observe(content);
+    return () => {
+      cancelAnimationFrame(frame);
+      watch.disconnect();
+      for (const intent of intents) viewport.removeEventListener(intent, mine);
+    };
+  }, [control, viewport]);
+
   if (!control) return null;
+  const step = (
+    <span id={id} hidden data-slot="nudge-step">
+      Next: {stepText}
+    </span>
+  );
+  const dot =
+    'pointer-events-none absolute size-1.5 -translate-y-1/2 rounded-full bg-fill-interactive forced-colors:bg-[CanvasText]';
+
+  if (viewport) {
+    return (
+      <>
+        {step}
+        {top === null
+          ? null
+          : createPortal(
+              <span
+                aria-hidden="true"
+                data-slot="nudge-dot"
+                style={{ top }}
+                // Centred in the gutter, the thread's `--pad-page-x`.
+                className={cn(dot, 'left-[calc((var(--pad-page-x)-var(--spacing)*1.5)/2)]')}
+              />,
+              viewport,
+            )}
+      </>
+    );
+  }
+
   const host = control.closest<HTMLElement>('[data-nudge-anchor]') ?? control;
   // `right: 100%` is the padding box's edge: add the border, so the gap is from what shows.
   const border = parseFloat(getComputedStyle(host).borderLeftWidth) || 0;
   return (
     <>
-      <span id={id} hidden data-slot="nudge-step">
-        Next: {step}
-      </span>
+      {step}
       {createPortal(
         <span
           aria-hidden="true"
@@ -353,7 +455,7 @@ export function Nudge({
             // Half a line down: the middle of the first line, in the target's own line height.
             ...(align === 'first-line' ? { top: '0.5lh' } : {}),
           }}
-          className="pointer-events-none absolute top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-fill-interactive forced-colors:bg-[CanvasText]"
+          className={cn(dot, 'top-1/2')}
         />,
         host,
       )}
