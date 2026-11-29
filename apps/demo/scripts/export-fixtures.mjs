@@ -1733,6 +1733,9 @@ await writeJson('apps/site/data/kasane.json', {
     paid: dupPaid,
     sources: [P.supplierInvoices, P.supplierPayments],
     payments: dupPayments.map((p) => p.payment_id),
+    // Each payment beside the entry it settles, read from the payment's own row, so a reader
+    // never pairs them by position (the five-moments page's Showing tree, 2026-11-28).
+    pairs: dupPayments.map((p) => ({ payment: p.payment_id, entry: p.ap_invoice_id })),
     reversal: dupReversal,
     nextJournalId: `${jePrefix}${String(Math.max(0, ...openNumbers) + 1).padStart(5, '0')}`,
     sheet: dupSheet.map((r) => ({
