@@ -156,7 +156,19 @@ export function SceneLayout({
 }) {
   const { round, area } = useScene();
   useEffect(() => {
-    if (round > 0) area?.querySelector<HTMLElement>(start)?.focus();
+    if (round === 0 || !area) return;
+    // A control inside the thread can't take focus at once: the thread's
+    // scroller hides its turns (`data-pending-scroll`) until its first scroll has
+    // settled. Try again as the area changes, until focus has landed.
+    const focus = () => {
+      const control = area.querySelector<HTMLElement>(start);
+      control?.focus();
+      return control !== null && document.activeElement === control;
+    };
+    if (focus()) return;
+    const watch = new MutationObserver(() => focus() && watch.disconnect());
+    watch.observe(area, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-pending-scroll'] });
+    return () => watch.disconnect();
     // Once, on the mount Replay causes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -264,37 +276,64 @@ export const replayControl = '[data-slot="scene-footer"] button[aria-label^="Rep
  * - Neither exists until the page runs: the prerendered HTML has no dot
  *   (state-inventory §1, "First paint").
  */
-export function Nudge({ step, target }: { step: string; target: string | null }) {
+export function Nudge({
+  step,
+  target,
+  describes,
+  align = 'center',
+}: {
+  step: string;
+  target: string | null;
+  /**
+   * The control that takes the step as its description, when the dot marks
+   * something that isn't one: Waiting's question as a whole describes its
+   * first option. A selector in the same area; the target by default.
+   */
+  describes?: string;
+  /** `first-line`: beside the target's first line, for a tall target. */
+  align?: 'center' | 'first-line';
+}) {
   const { area } = useScene();
   const id = useId();
   // What the selector found, kept with the selector it was found for, so a new
   // target never shows the old one's dot.
-  const [found, setFound] = useState<{ target: string; control: HTMLElement | null } | null>(null);
-  const control = target && found?.target === target ? found.control : null;
+  const [found, setFound] = useState<{
+    target: string;
+    control: HTMLElement | null;
+    described: HTMLElement | null;
+  } | null>(null);
+  const current = target && found?.target === target ? found : null;
+  const control = current?.control ?? null;
+  const described = current?.described ?? null;
 
   useLayoutEffect(() => {
     const root = area;
     if (!root || !target) return;
     const find = () => {
       const el = root.querySelector<HTMLElement>(target);
-      setFound((prev) => (prev?.target === target && prev.control === el ? prev : { target, control: el }));
+      const described = describes ? root.querySelector<HTMLElement>(describes) : el;
+      setFound((prev) =>
+        prev?.target === target && prev.control === el && prev.described === described
+          ? prev
+          : { target, control: el, described },
+      );
     };
     // Before paint: a microtask runs ahead of the next frame.
     queueMicrotask(find);
     const watch = new MutationObserver(find);
     watch.observe(root, { childList: true, subtree: true });
     return () => watch.disconnect();
-  }, [area, target]);
+  }, [area, target, describes]);
 
   useEffect(() => {
-    if (!control) return;
-    const before = control.getAttribute('aria-describedby');
-    control.setAttribute('aria-describedby', before ? `${before} ${id}` : id);
+    if (!control || !described) return;
+    const before = described.getAttribute('aria-describedby');
+    described.setAttribute('aria-describedby', before ? `${before} ${id}` : id);
     return () => {
-      if (before) control.setAttribute('aria-describedby', before);
-      else control.removeAttribute('aria-describedby');
+      if (before) described.setAttribute('aria-describedby', before);
+      else described.removeAttribute('aria-describedby');
     };
-  }, [control, id]);
+  }, [control, described, id]);
 
   if (!control) return null;
   const host = control.closest<HTMLElement>('[data-nudge-anchor]') ?? control;
@@ -309,7 +348,11 @@ export function Nudge({ step, target }: { step: string; target: string | null })
         <span
           aria-hidden="true"
           data-slot="nudge-dot"
-          style={{ right: `calc(100% + var(--gap-control-icon) + ${border}px)` }}
+          style={{
+            right: `calc(100% + var(--gap-control-icon) + ${border}px)`,
+            // Half a line down: the middle of the first line, in the target's own line height.
+            ...(align === 'first-line' ? { top: '0.5lh' } : {}),
+          }}
           className="pointer-events-none absolute top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-fill-interactive forced-colors:bg-[CanvasText]"
         />,
         host,

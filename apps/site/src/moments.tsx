@@ -5,7 +5,9 @@ import { moments } from './content';
 import { Scene } from './scene';
 import { AskingScene } from './scenes/asking';
 import { PlaceholderScene } from './scenes/placeholder';
+import { ShowingScene } from './scenes/showing';
 import { ThinkingScene } from './scenes/thinking';
+import { WaitingScene } from './scenes/waiting';
 
 /**
  * The five-moments page's bar and scenes
@@ -163,14 +165,22 @@ export function MomentsBar() {
       {moments.map((m) => (
         // Kept mounted: a scene keeps its state while the page is open (brief §2).
         <TabsContent key={m.id} value={m.id} keepMounted className="flex flex-col gap-[var(--gap-group)]">
+          {/* The moment's name, as the section's heading: the tab shows it, and a scene's own
+              headings (Question's title, the plan's) sit under it, not under the page's h1.
+              500, as every site heading is: the serif's 400 file waits for a citation (§12). */}
+          <h2 className="sr-only font-medium">{m.title}</h2>
           <p className="text-site-body text-text-secondary">{m.line}</p>
           <Scene id={m.id} onNext={() => next(m.id)}>
             {m.id === 'asking' ? (
               <AskingScene />
             ) : m.id === 'thinking' ? (
               <ThinkingScene />
+            ) : m.id === 'showing' ? (
+              <ShowingScene />
+            ) : m.id === 'waiting' ? (
+              <WaitingScene />
             ) : (
-              // Showing, Waiting and Recording land in bricks.md's PRs 3d and 3e.
+              // Recording lands in bricks.md's PR 3e.
               <PlaceholderScene />
             )}
           </Scene>
