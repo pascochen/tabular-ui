@@ -566,21 +566,25 @@ test.describe('the five moments', () => {
       expect(await (await request.get(route)).text(), route).not.toContain('demo.tabularui.com');
   });
 
-  // Links already shared still land (brick 42): once demo.tabularui.com points at this project,
-  // every path on it redirects permanently (308) to /moments. Checked live with curl when it does.
+  // Links already shared still land (brick 42): demo.tabularui.com points at this project since
+  // 2026-11-29, and every path on it redirects permanently (308) to /moments. Checked live with curl.
+  // The root needs its own rule: on Vercel `/:path*` matched every deep path but not `/`, which
+  // served this site's home with a 200.
   test('vercel.json sends every path on the old demo host to /moments, permanently', () => {
     const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')) as {
       redirects: { source: string; has?: { type: string; value: string }[]; destination: string; permanent: boolean }[];
     };
-    const rule = config.redirects.find((r) =>
+    const rules = config.redirects.filter((r) =>
       r.has?.some((h) => h.type === 'host' && h.value === 'demo.tabularui.com'),
     );
-    expect(rule).toEqual({
-      source: '/:path*',
-      has: [{ type: 'host', value: 'demo.tabularui.com' }],
-      destination: 'https://tabularui.com/moments',
-      permanent: true,
-    });
+    expect(rules).toEqual(
+      ['/', '/:path*'].map((source) => ({
+        source,
+        has: [{ type: 'host', value: 'demo.tabularui.com' }],
+        destination: 'https://tabularui.com/moments',
+        permanent: true,
+      })),
+    );
   });
 
   // The band names /moments in its own words: the page's line and the site's Kasane sentence (owner, 2026-11-29).
