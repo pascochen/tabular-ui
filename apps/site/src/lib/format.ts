@@ -35,9 +35,32 @@ export function exactMoney(value: number, currency: Currency = 'JPY'): string {
   return `${sign}${SYMBOL[currency]}${abs.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
-const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+// To twenty since /moments' Asking counts Kasane's fifteen files (build-brief.md §3.1).
+const NUMBER_WORDS = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+  'twenty',
+];
 
-/** A count in prose: `four`, and at the start of a sentence, `Four`. Fails the build past ten rather than print a digit. */
+/** A count in prose: `four`, and at the start of a sentence, `Four`. Fails the build past twenty rather than print a digit. */
 export function numberWord(count: number, { capitalize = false } = {}): string {
   const word = NUMBER_WORDS[count];
   if (word === undefined) throw new Error(`No word for ${count}`);

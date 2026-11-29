@@ -1,11 +1,20 @@
-import { Component, createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Component,
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useState,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRightIcon } from '@phosphor-icons/react';
 import { Button } from 'tabular-ui';
 
 import { ExternalMark } from './components/layout';
 import { moments, newTab, storybookDocs } from './content';
 import { cn } from './lib/cn';
-import { useHydrated } from './lib/run';
 import { panel, standaloneLink } from './lib/styles';
 import { ReplayButton } from './playback';
 
@@ -24,6 +33,14 @@ type SceneApi = {
   replay: () => void;
   /** To the next moment, with focus on its tab. */
   next: () => void;
+  /** How many times Replay has been pressed: 0 on the first frame the page opened on. */
+  round: number;
+  /**
+   * The scene's whole area, frame and footer, for the parts that find a control
+   * in it. Kept as state, not a ref: an ancestor's ref is attached after its
+   * children's effects run, so they'd read it empty on the first mount.
+   */
+  area: HTMLDivElement | null;
 };
 
 const SceneContext = createContext<SceneApi | null>(null);
@@ -39,22 +56,17 @@ function useScene(): SceneApi {
  *
  * Replay remounts the scene under a new key, so every part of it, its run's
  * clock included, is back at the first frame, and nothing a scene adds later
- * can be missed by a reset written by hand. Focus then goes to the scene's
- * first control, which the scene marks with `data-scene-start` (brief §2).
+ * can be missed by a reset written by hand. `SceneLayout` then puts focus on
+ * the scene's first control (brief §2).
  */
 export function Scene({ id, onNext, children }: { id: MomentId; onNext: () => void; children: ReactNode }) {
   const moment = moments.find((m) => m.id === id)!;
   const [round, setRound] = useState(0);
-  const area = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (round === 0) return;
-    area.current?.querySelector<HTMLElement>('[data-scene-start]')?.focus();
-  }, [round]);
+  const [area, setArea] = useState<HTMLDivElement | null>(null);
 
   return (
-    <SceneContext.Provider value={{ moment, replay: () => setRound((r) => r + 1), next: onNext }}>
-      <div ref={area} data-slot="scene" data-moment={id}>
+    <SceneContext.Provider value={{ moment, replay: () => setRound((r) => r + 1), next: onNext, round, area }}>
+      <div ref={setArea} data-slot="scene" data-moment={id}>
         <SceneBoundary key={round} moment={id}>
           {children}
         </SceneBoundary>
@@ -127,11 +139,31 @@ const sceneSize = `${sceneWidth} aspect-[3/4]`;
  * canvas: one `ChatThread` over one `ChatComposer`, which the scene passes as
  * children with any name tags. The footer is Replay and "Next: {moment}",
  * hidden until `done`, with its space held.
+ *
+ * After Replay, focus goes to `start`, a selector for the scene's first
+ * control in its area: `[data-scene-start]` unless the control is inside a
+ * library component, which the page can't mark. It mounts after the scene's
+ * parts, so the control is there to take it.
  */
-export function SceneLayout({ done, children }: { done: boolean; children: ReactNode }) {
+export function SceneLayout({
+  done,
+  start = '[data-scene-start]',
+  children,
+}: {
+  done: boolean;
+  start?: string;
+  children: ReactNode;
+}) {
+  const { round, area } = useScene();
+  useEffect(() => {
+    if (round > 0) area?.querySelector<HTMLElement>(start)?.focus();
+    // Once, on the mount Replay causes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div className={cn(sceneWidth, 'flex flex-col gap-[var(--gap-group)]')}>
-      <div data-slot="scene-frame" className={cn('aspect-[3/4]', panel, 'flex flex-col p-2')}>
+      {/* min-h-0: an aspect ratio is only a preferred size, and a long thread would stretch the frame. */}
+      <div data-slot="scene-frame" className={cn('aspect-[3/4] min-h-0', panel, 'flex flex-col p-2')}>
         <div className="flex min-h-0 flex-1 flex-col bg-canvas text-base text-text-body">{children}</div>
       </div>
       <SceneFooter done={done} />
@@ -155,7 +187,10 @@ function SceneFooter({ done }: { done: boolean }) {
       data-slot="scene-footer"
       className={cn('flex flex-wrap items-center justify-between gap-[var(--gap-group)]', !done && 'invisible')}
     >
-      <ReplayButton title={moment.title} onClick={replay} />
+      {/* An anchor for the nudge dot: Replay clips its own overflow, for its wash. */}
+      <span data-nudge-anchor className="relative inline-flex">
+        <ReplayButton title={moment.title} onClick={replay} />
+      </span>
       <Button variant="ghost" size="sm" onClick={next}>
         {last ? 'Start again' : 'Next'}: {following.title}
         <ArrowRightIcon aria-hidden="true" />
@@ -186,8 +221,11 @@ export function NameTag({ name, className }: { name: string; className?: string 
       href={storybookDocs(name)}
       {...newTab}
       data-slot="name-tag"
+      // A tag inside the thread arrives with its turn: the log reads the turn, not the tag.
+      aria-live="off"
       className={cn(
-        'inline-flex min-h-[var(--h-row-xs)] items-center self-start font-mono text-xs',
+        // A line of its own, as wide as its words, in any parent: flex or not.
+        'flex min-h-[var(--h-row-xs)] w-fit items-center font-mono text-xs',
         standaloneLink,
         className,
       )}
@@ -202,37 +240,80 @@ export function NameTag({ name, className }: { name: string; className?: string 
   );
 }
 
+/** A dot's target: what `Nudge` finds in the scene's area. */
+export const replayControl = '[data-slot="scene-footer"] button[aria-label^="Replay"]';
+
 /**
  * The nudge: a still ink dot before the control that's the scene's next act
  * (brief §3, "The nudge dot"; decisions.md items 1 and 10).
  *
+ * - `target` is a selector for that control in the scene's area, or null for
+ *   no dot. A selector, because the next act is often a control inside a
+ *   library component (a suggestion, Send, the reasoning line), which the page
+ *   can't wrap. The dot is found again whenever the area's content changes.
  * - 6px and round, as `StatusDot`'s dot, in the primary action's ink, so it adds
  *   no hue. In forced colours it takes `CanvasText`: a mark drawn only by
  *   `background` is gone there otherwise (failure log).
- * - Set `--gap-control-icon` before the control, outside its box, so the control
- *   never moves when the dot comes or goes.
- * - Hidden text names the step, read when the visitor reaches the control. It
- *   isn't a live region, takes no focus, and nothing on it moves.
- * - Neither shows until the page has hydrated: the prerendered HTML has no dot
+ * - It's drawn inside the control (or its `data-nudge-anchor`), outside its
+ *   border box, `--gap-control-icon` before it, so the control never moves and
+ *   the dot scrolls with it.
+ * - The step, "Next: {step}", is the control's description (`aria-describedby`),
+ *   so it's read when the visitor reaches the control. Its text sits outside
+ *   the thread, which is a live region (`role="log"`), so it's never announced.
+ *   It takes no focus, and nothing on the dot moves.
+ * - Neither exists until the page runs: the prerendered HTML has no dot
  *   (state-inventory §1, "First paint").
  */
-export function Nudge({ step, on, children }: { step: string; on: boolean; children: ReactNode }) {
-  const shown = useHydrated() && on;
+export function Nudge({ step, target }: { step: string; target: string | null }) {
+  const { area } = useScene();
+  const id = useId();
+  // What the selector found, kept with the selector it was found for, so a new
+  // target never shows the old one's dot.
+  const [found, setFound] = useState<{ target: string; control: HTMLElement | null } | null>(null);
+  const control = target && found?.target === target ? found.control : null;
+
+  useLayoutEffect(() => {
+    const root = area;
+    if (!root || !target) return;
+    const find = () => {
+      const el = root.querySelector<HTMLElement>(target);
+      setFound((prev) => (prev?.target === target && prev.control === el ? prev : { target, control: el }));
+    };
+    // Before paint: a microtask runs ahead of the next frame.
+    queueMicrotask(find);
+    const watch = new MutationObserver(find);
+    watch.observe(root, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, [area, target]);
+
+  useEffect(() => {
+    if (!control) return;
+    const before = control.getAttribute('aria-describedby');
+    control.setAttribute('aria-describedby', before ? `${before} ${id}` : id);
+    return () => {
+      if (before) control.setAttribute('aria-describedby', before);
+      else control.removeAttribute('aria-describedby');
+    };
+  }, [control, id]);
+
+  if (!control) return null;
+  const host = control.closest<HTMLElement>('[data-nudge-anchor]') ?? control;
+  // `right: 100%` is the padding box's edge: add the border, so the gap is from what shows.
+  const border = parseFloat(getComputedStyle(host).borderLeftWidth) || 0;
   return (
-    <span className="relative inline-flex max-w-full self-start">
-      {shown && (
-        <>
-          <span
-            aria-hidden="true"
-            data-slot="nudge-dot"
-            className="absolute top-1/2 right-full mr-[var(--gap-control-icon)] size-1.5 -translate-y-1/2 rounded-full bg-fill-interactive forced-colors:bg-[CanvasText]"
-          />
-          <span data-slot="nudge-step" className="sr-only">
-            Next: {step}
-          </span>
-        </>
+    <>
+      <span id={id} hidden data-slot="nudge-step">
+        Next: {step}
+      </span>
+      {createPortal(
+        <span
+          aria-hidden="true"
+          data-slot="nudge-dot"
+          style={{ right: `calc(100% + var(--gap-control-icon) + ${border}px)` }}
+          className="pointer-events-none absolute top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-fill-interactive forced-colors:bg-[CanvasText]"
+        />,
+        host,
       )}
-      {children}
-    </span>
+    </>
   );
 }

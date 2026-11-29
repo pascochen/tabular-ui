@@ -3,7 +3,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from 'tabular-ui';
 
 import { moments } from './content';
 import { Scene } from './scene';
+import { AskingScene } from './scenes/asking';
 import { PlaceholderScene } from './scenes/placeholder';
+import { ThinkingScene } from './scenes/thinking';
 
 /**
  * The five-moments page's bar and scenes
@@ -163,8 +165,14 @@ export function MomentsBar() {
         <TabsContent key={m.id} value={m.id} keepMounted className="flex flex-col gap-[var(--gap-group)]">
           <p className="text-site-body text-text-secondary">{m.line}</p>
           <Scene id={m.id} onNext={() => next(m.id)}>
-            {/* Each moment's own scene replaces this in bricks.md's PRs 3c–3e. */}
-            <PlaceholderScene tags={m.id === 'asking'} />
+            {m.id === 'asking' ? (
+              <AskingScene />
+            ) : m.id === 'thinking' ? (
+              <ThinkingScene />
+            ) : (
+              // Showing, Waiting and Recording land in bricks.md's PRs 3d and 3e.
+              <PlaceholderScene />
+            )}
           </Scene>
         </TabsContent>
       ))}

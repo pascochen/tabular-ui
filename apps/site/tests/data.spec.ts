@@ -11,7 +11,9 @@ test('numberWord() writes a count as a word, and refuses what it has no word for
   expect(numberWord(4)).toBe('four');
   expect(numberWord(4, { capitalize: true })).toBe('Four');
   expect(numberWord(10)).toBe('ten');
-  expect(() => numberWord(11)).toThrow();
+  expect(numberWord(15, { capitalize: true })).toBe('Fifteen');
+  expect(numberWord(20)).toBe('twenty');
+  expect(() => numberWord(21)).toThrow();
   expect(() => numberWord(1.5)).toThrow();
 });
 

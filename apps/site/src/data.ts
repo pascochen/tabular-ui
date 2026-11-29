@@ -27,6 +27,12 @@ export const duplicatePayment = {
   amountLabel: money(duplicate.amount, duplicate.currency),
   /** Each payment and the entry it settles, from the payment's own row: never pair them by position. */
   pairs: duplicate.pairs,
+  /** Who was paid twice: both entries' supplier, from the sheet. */
+  supplier: (() => {
+    const names = new Set(duplicate.sheet.filter((r) => duplicate.entries.includes(r.entry)).map((r) => r.supplier));
+    if (names.size !== 1) throw new Error('kasane.json’s duplicate entries don’t name one supplier');
+    return [...names][0];
+  })(),
 };
 
 const bridge = kasane.operatingBridge;
