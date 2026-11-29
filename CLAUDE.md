@@ -324,6 +324,7 @@ The log was a section of this file until 2026-11-11. It is 120 entries, and it w
 - A step that vouches for a run counts only steps that have finished.
 - Never put a PR's screenshots on an orphan branch: Vercel builds every branch. Use a tag, or a raw URL at a commit SHA.
 - When a screen changes, look in `public/` for pictures of it. The demo's `og.png` is rewritten by a script.
+- A Vercel redirect from `/:path*` does not catch `/`. Give the root its own rule, and `curl` the bare host and a deep path once it is live.
 - Record the Chrome and Lighthouse versions and how the build was served beside every score, and compare two builds in one session.
 
 ### Specs, proposals and docs

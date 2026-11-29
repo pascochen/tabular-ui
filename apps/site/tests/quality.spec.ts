@@ -15,12 +15,16 @@ import { componentPages, routes } from './routes';
 
 const pagesOnly = routes.filter((route) => route !== '/404');
 
-/** Every redirect Vercel answers (vercel.json): the test server serves files only. */
+/**
+ * Every redirect Vercel answers on this site's own host (vercel.json): the test server serves files
+ * only. A rule with `has` answers only another host (the old demo's), so it is left out: its `/`
+ * would otherwise send Home's links to /moments.
+ */
 const redirects = (
   JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')) as {
-    redirects: { source: string; destination: string }[];
+    redirects: { source: string; destination: string; has?: unknown[] }[];
   }
-).redirects;
+).redirects.filter((r) => !r.has);
 
 async function open(page: Page, route: string) {
   await page.goto(route);
