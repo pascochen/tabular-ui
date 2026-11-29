@@ -10,10 +10,10 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowRightIcon } from '@phosphor-icons/react';
-import { Button } from 'tabular-ui';
+import { Button, buttonVariants } from 'tabular-ui';
 
 import { ExternalMark } from './components/layout';
-import { moments, newTab, storybookDocs } from './content';
+import { componentGrid, moments, newTab, storybookDocs } from './content';
 import { cn } from './lib/cn';
 import { instantRuns } from './lib/run';
 import { panel, standaloneLink } from './lib/styles';
@@ -188,7 +188,9 @@ export function SceneLayout({
  * Replay and Next (brief §2, §3). `invisible`, not removed, until the scene is
  * done: the space stays, so nothing moves when they appear, and while hidden
  * they're out of the tab order and the accessibility tree. Recording's Next is
- * "Start again: Asking".
+ * "Start again: Asking", with "Browse components" beside it, to Home's grid, the
+ * hero's words for it (2026-11-29, after the heuristic critique: the run ended
+ * in a loop, with no way on to the components it showed).
  */
 function SceneFooter({ done }: { done: boolean }) {
   const { moment, replay, next } = useScene();
@@ -204,10 +206,17 @@ function SceneFooter({ done }: { done: boolean }) {
       <span data-nudge-anchor className="relative inline-flex">
         <ReplayButton title={moment.title} onClick={replay} />
       </span>
-      <Button variant="ghost" size="sm" onClick={next}>
-        {last ? 'Start again' : 'Next'}: {following.title}
-        <ArrowRightIcon aria-hidden="true" />
-      </Button>
+      <div className="flex flex-wrap items-center gap-[var(--gap-inline)]">
+        {last ? (
+          <a href={componentGrid} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+            Browse components
+          </a>
+        ) : null}
+        <Button variant="ghost" size="sm" onClick={next}>
+          {last ? 'Start again' : 'Next'}: {following.title}
+          <ArrowRightIcon aria-hidden="true" />
+        </Button>
+      </div>
     </div>
   );
 }

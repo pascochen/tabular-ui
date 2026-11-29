@@ -61,7 +61,7 @@ Each scene's acts and responses are in §3, in order. The rules that apply to al
 | The bar | `Tabs`, horizontal, five triggers: "Asking", "Thinking", "Showing", "Waiting", "Recording" | Below 391px of room, the list sits in a sideways-scrolling strip with an edge fade on whichever side hides a tab (`decisions.md` item 13) |
 | The moment's line | The `line` from `moments` in `src/content.ts`, exactly: "Suggested questions, the box you type in, and the conversation." / "The agent’s plan and reads, as it works." / "What an answer rests on, down to the entry." / "Where the run stops until you answer or approve." / "The run’s log and where it stands." | `--color-text-secondary` |
 | The scene | One `ChatThread` above one `ChatComposer`, in a bordered frame the width of Home's Agent block card | The composer sits in every scene, idle unless the scene uses it |
-| The scene's footer | Replay: `Button` `variant="outline"` `size="sm"`, text "Replay", accessible name "Replay {Moment}". Next: `Button` `variant="ghost"` `size="sm"`, "Next: {Moment}", with Phosphor `ArrowRight`. Recording's reads "Start again: Asking" | Hidden until the scene is done, or until a Stop. Their space is held, so nothing jumps |
+| The scene's footer | Replay: `Button` `variant="outline"` `size="sm"`, text "Replay", accessible name "Replay {Moment}". Next: `Button` `variant="ghost"` `size="sm"`, "Next: {Moment}", with Phosphor `ArrowRight`. Recording's reads "Start again: Asking", with a link "Browse components" beside it, to `/#components` in the same tab (`buttonVariants` ghost, small; added 2026-11-29, after the heuristic critique) | Hidden until the scene is done, or until a Stop. Their space is held, so nothing jumps |
 
 **Name tags.** A tag sits on one line above each component it names, and is always shown (owner, 2026-11-28).
 
@@ -166,8 +166,9 @@ Each scoped reply is an `AgentBlock`, `authorship="AI"`.
   This is the sentence the clipboard check passed on (`decisions.md`, check 1). Two marks, where the map had one, so each file in Sources has the mark that cites it.
 - **The lineage:** a `LineageTree`, folded (`defaultExpanded={[]}`), with no `status` on any node:
   - Root: "Overpaid {amountLabel}"
-    - "{payments[0]}" → "{entries[0]}", meta "{supplierInvoice} · `supplier_invoices_fy2026_h1.csv`"
-    - "{payments[1]}" → "{entries[1]}", meta "{supplierInvoice} · `supplier_invoices_fy2026_h1.csv`"
+    - "{payments[0]}" → "{entries[0]}", meta "{supplierInvoice}"
+    - "{payments[1]}" → "{entries[1]}", meta "{supplierInvoice}"
+    - *Changed 2026-11-29, after the heuristic critique:* the meta was "{supplierInvoice} · `supplier_invoices_fy2026_h1.csv`". A meta keeps its width and squeezes the name first, so the entry read "A…". The file is source 1, under the tree.
 
   **The pairing is the source data's:** the payments file in `apps/demo/data/documents.json` settles `API-KUS-2607-00007` with `PAY-KUS-2608-0002` and `-00011` with `-0003`. `kasane.json` carries only the order, so the export writes each payment's entry beside it, and the tree reads that pair, never the order.
 - **Sources:** the two files, numbered 1 and 2, as `AttachmentRow`s with no `href`. `notChecked`:

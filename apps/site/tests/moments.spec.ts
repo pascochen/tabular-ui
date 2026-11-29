@@ -250,6 +250,20 @@ test.describe('the footer', () => {
     expect(await box()).toEqual(before);
   });
 
+  // The heuristic critique, 2026-11-29: with the file in its meta, the entry was cut to "A…".
+  for (const width of [375, 1280]) {
+    test(`at ${width}px, Showing's entry row shows the entry whole`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await open(page, '/moments#showing');
+      const s = scene(page, 'showing');
+      await s.getByRole('button', { name: 'Expand Overpaid $48,216.40' }).click();
+      await s.getByRole('button', { name: 'Expand PAY-KUS-2608-0003' }).click();
+      const name = s.getByRole('button', { name: /^API-KUS-2607-00011/ }).locator('[data-slot="truncated-text"]');
+      await expect(name).toHaveText('API-KUS-2607-00011');
+      expect(await name.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    });
+  }
+
   test('“Next: Waiting” moves the bar and focuses its tab', async ({ page }) => {
     await open(page, '/moments#showing');
     const s = scene(page, 'showing');
@@ -260,6 +274,17 @@ test.describe('the footer', () => {
     await expect(tab(page, 'Waiting')).toHaveAttribute('aria-selected', 'true');
     await expect(tab(page, 'Waiting')).toBeFocused();
     await expect(page).toHaveURL(/#waiting$/);
+  });
+
+  test('only Recording’s leads on to the components, in the same tab', async ({ page }) => {
+    await open(page, '/moments#recording');
+    await decline(page);
+    const browse = footer(page, 'recording').getByRole('link', { name: 'Browse components' });
+    await expect(browse).toBeVisible();
+    await expect(browse).toHaveAttribute('href', '/#components');
+    await expect(browse).not.toHaveAttribute('target');
+    for (const id of ['asking', 'thinking', 'showing', 'waiting'])
+      await expect(footer(page, id).locator('a')).toHaveCount(0);
   });
 
   test('Recording’s reads “Start again: Asking”, and goes there', async ({ page }) => {

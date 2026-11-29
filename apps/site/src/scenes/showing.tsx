@@ -14,7 +14,6 @@ import { duplicateQuestion, oneQuestionReply } from './script';
  * visitor opens each part, down to the entry the agent will reverse.
  */
 
-const invoiceFile = answerSources[0].name;
 const bankFile = bankFiles.find((f) => f === 'bank_export_kjp_2026-09.csv');
 if (!bankFile) throw new Error('kasane.json no longer holds bank_export_kjp_2026-09.csv');
 
@@ -32,11 +31,10 @@ const root = {
       {
         id: entry,
         name: entry,
-        meta: (
-          <>
-            {d.supplierInvoice} · <Ident>{invoiceFile}</Ident>
-          </>
-        ),
+        // The invoice alone (2026-11-29, after the heuristic critique). A meta keeps its width and
+        // squeezes the name first (LineageTree's README), and with the file beside it the entry, the
+        // one fact this row is for, was cut to "A…". The file is source 1, listed under the tree.
+        meta: d.supplierInvoice,
       },
     ],
   })),
