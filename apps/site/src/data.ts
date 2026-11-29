@@ -11,6 +11,13 @@ export { kasane };
 const duplicate = kasane.duplicatePayment;
 if (!isCurrency(duplicate.currency)) throw new Error(`Unknown currency in kasane.json: ${duplicate.currency}`);
 
+// Each payment names the entry it settles. A pair that names an entry or a payment the record
+// doesn't hold is a broken export, so the build stops here.
+for (const { payment, entry } of duplicate.pairs) {
+  if (!duplicate.payments.includes(payment) || !duplicate.entries.includes(entry))
+    throw new Error(`kasane.json pairs ${payment} with ${entry}, which its duplicate payment does not hold`);
+}
+
 /** The hero's story (docs/site.md D5): one supplier invoice, entered and paid twice. */
 export const duplicatePayment = {
   ...duplicate,
@@ -18,6 +25,8 @@ export const duplicatePayment = {
   /** The second entry, the one the agent proposes to reverse. */
   reverse: duplicate.entries[duplicate.entries.length - 1],
   amountLabel: money(duplicate.amount, duplicate.currency),
+  /** Each payment and the entry it settles, from the payment's own row: never pair them by position. */
+  pairs: duplicate.pairs,
 };
 
 const bridge = kasane.operatingBridge;

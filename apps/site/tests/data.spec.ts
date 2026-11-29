@@ -76,3 +76,17 @@ test('src/ types no figure', () => {
   );
   expect(found).toEqual([]);
 });
+
+/**
+ * Showing's tree puts each payment over the entry it settles. The pair is the
+ * payment file's, written by the export, so a reorder of either list cannot
+ * swap them.
+ */
+test('each duplicate payment carries the entry it settles', () => {
+  // Read as a file: Node won't import src/data.ts, whose JSON import has no `type: 'json'`.
+  const kasane = JSON.parse(readFileSync(new URL('../data/kasane.json', import.meta.url), 'utf8'));
+  expect(kasane.duplicatePayment.pairs).toEqual([
+    { payment: 'PAY-KUS-2608-0002', entry: 'API-KUS-2607-00007' },
+    { payment: 'PAY-KUS-2608-0003', entry: 'API-KUS-2607-00011' },
+  ]);
+});
