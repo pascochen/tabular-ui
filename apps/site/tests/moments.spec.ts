@@ -53,7 +53,7 @@ test.describe('the page', () => {
     const html = await (await request.get('/moments')).text();
     expect(html).toContain('<title>Moments · Tabular UI</title>');
     expect(html).toMatch(/<h1[^>]*>Moments<\/h1>/);
-    expect(html).toContain('One agent run, in five moments. Each one waits for you.');
+    expect(html).toContain('One agent run, in five moments. Each one starts fresh and waits for you.');
 
     await open(page, '/moments');
     await expect(page).toHaveTitle('Moments · Tabular UI');
@@ -401,6 +401,67 @@ test.describe('the nudge dot', () => {
     await expect(runButton(page, 'thinking')).toHaveAccessibleDescription('');
   });
 
+  // The heuristic critique, 2026-11-29: drawn before its control, the dot landed on an agent
+  // block's rail (Thinking, Waiting, Recording) or on the word before an inline control (Showing).
+  const inThread: [string, string, () => (page: Page) => Promise<void>, 'center' | 'first-line'][] = [
+    ['thinking', 'the reasoning line', () => (page) => runButton(page, 'thinking').click(), 'center'],
+    ['showing', 'the first citation', () => async () => {}, 'center'],
+    ['waiting', 'the question', () => async () => {}, 'first-line'],
+    ['recording', 'the failed row', () => async () => {}, 'center'],
+  ];
+  for (const [id, what, arrive, align] of inThread) {
+    test(`${id}: on ${what}, it sits in the thread's gutter, level with it, clear of the rail and the words`, async ({
+      page,
+    }) => {
+      await open(page, `/moments#${id}`);
+      await arrive()(page);
+      const dot = scene(page, id).locator('[data-slot="nudge-dot"]');
+      await expect(dot).toHaveCount(1);
+      const f = await dot.evaluate((el, align) => {
+        const viewport = el.parentElement!;
+        const content = viewport.firstElementChild as HTMLElement;
+        const target = el.closest('[data-slot="scene"]')!.querySelector<HTMLElement>('[data-nudge-target]')!;
+        const box = el.getBoundingClientRect();
+        const t = target.getBoundingClientRect();
+        const v = viewport.getBoundingClientRect();
+        const item = target.closest('[data-slot="message-scroller-item"]')!.getBoundingClientRect();
+        const lineHeight = parseFloat(getComputedStyle(target).lineHeight);
+        const level = align === 'first-line' ? t.top + lineHeight / 2 : t.top + t.height / 2;
+        return {
+          viewport: viewport.hasAttribute('data-message-scroller-viewport'),
+          centreX: box.left + box.width / 2 - (v.left + viewport.clientLeft),
+          gutter: parseFloat(getComputedStyle(content).paddingLeft),
+          clear: item.left - box.right,
+          level: box.top + box.height / 2 - level,
+          inView: box.top >= v.top && box.bottom <= v.bottom,
+        };
+      }, align);
+      expect(f.viewport).toBe(true);
+      expect(Math.abs(f.centreX - f.gutter / 2)).toBeLessThanOrEqual(0.5);
+      // Every turn starts at the gutter's edge, the agent block's rail included.
+      expect(f.clear).toBeGreaterThan(0);
+      expect(Math.abs(f.level)).toBeLessThanOrEqual(0.5);
+      expect(f.inView).toBe(true);
+    });
+  }
+
+  test('a step that arms out of the thread’s view scrolls the thread to it', async ({ page }) => {
+    await open(page, '/moments#thinking');
+    await runButton(page, 'thinking').click();
+    const reasoning = scene(page, 'thinking').locator('[data-slot="agent-reasoning"] button[aria-expanded]');
+    await expect(reasoning).toHaveAttribute('data-nudge-target', '');
+    // The run ends with the plan at the bottom; the reasoning line is above it, in view.
+    await expect
+      .poll(() =>
+        reasoning.evaluate((el) => {
+          const v = el.closest('[data-message-scroller-viewport]')!.getBoundingClientRect();
+          const b = el.getBoundingClientRect();
+          return b.top >= v.top && b.bottom <= v.bottom;
+        }),
+      )
+      .toBe(true);
+  });
+
   test('keeps its mark in forced colours', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
     await open(page, '/moments');
@@ -468,7 +529,8 @@ async function dotOn(page: Page, id: string) {
   const dot = scene(page, id).locator('[data-slot="nudge-dot"]');
   if ((await dot.count()) === 0) return null;
   return dot.evaluate((el) => {
-    const control = el.closest('[data-nudge-anchor]')?.querySelector('button') ?? el.closest('button')!;
+    // The control carries data-nudge-target; inside the thread, the dot is in the gutter, not in it.
+    const control = el.closest('[data-slot="scene"]')!.querySelector<HTMLElement>('[data-nudge-target]')!;
     const step = (control.getAttribute('aria-describedby') ?? '')
       .split(' ')
       .map((id) => document.getElementById(id)?.textContent ?? '')
@@ -1208,7 +1270,7 @@ test.describe('Recording', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
     expect(await recording(page).locator('[data-slot="nudge-dot"]').count()).toBe(1);
-    await expect(failedStep(page).locator('[data-slot="nudge-dot"]')).toHaveCount(1);
+    await expect(failedStep(page)).toHaveAttribute('data-nudge-target', '');
   });
 
   test('typed text gets the scoped reply', async ({ page }) => {
