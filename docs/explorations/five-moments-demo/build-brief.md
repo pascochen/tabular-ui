@@ -66,7 +66,7 @@ Each scene's acts and responses are in §3, in order. The rules that apply to al
 **Name tags.** A tag sits on one line above each component it names, and is always shown (owner, 2026-11-28).
 
 - **Look:** mono, `--text-xs`, `--color-text-secondary`, with "↗" after the name. It's a link, `href={storybookDocs(name)}` from `src/component-list.ts`, opening in a new tab.
-- **Accessible name:** "{Name} in Storybook, opens in a new tab". The "↗" is `aria-hidden`.
+- **Accessible name:** "{Name} in Storybook (opens in a new tab)". The "↗" is `aria-hidden`. This is the site's form for every link to another site (`ExternalMark`, `docs/site.md` §11, held by `quality.spec.ts`); it replaced "{Name} in Storybook, opens in a new tab" (owner, 2026-11-29, in #236).
 - **The tags in each scene:**
   - **Asking:** ChatStarter, ChatComposer, AttachmentRow, ChatThread, AgentBlock.
   - **Thinking:** AgentBlock, AgentReasoning, Tool, AgentPlan.
