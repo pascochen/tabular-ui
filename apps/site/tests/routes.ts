@@ -30,5 +30,6 @@ export const routes = [
   '/foundations/density',
   '/foundations/motion',
   '/getting-started',
+  '/moments',
   '/404',
 ];
