@@ -399,10 +399,14 @@ export function Nudge({
         if (theirs) return;
         const box = control.getBoundingClientRect();
         const view = viewport.getBoundingClientRect();
-        if (box.height === 0 || (box.top >= view.top && box.bottom <= view.bottom)) return;
+        // While "Scroll to latest" shows, the rows fade out over the band it floats in, and
+        // MessageScroller gives that band as the viewport's scroll-padding: a control there
+        // is not in view.
+        const band = parseFloat(getComputedStyle(viewport).scrollPaddingBottom) || 0;
+        if (box.height === 0 || (box.top >= view.top && box.bottom <= view.bottom - band)) return;
         // The thread's own top and bottom padding, read from the page: the space a turn keeps from the edge.
         const air = content ? parseFloat(getComputedStyle(content).paddingTop) || 0 : 0;
-        const by = box.top < view.top ? box.top - view.top - air : box.bottom - view.bottom + air;
+        const by = box.top < view.top ? box.top - view.top - air : box.bottom - view.bottom + Math.max(air, band);
         viewport.scrollBy({ top: by, behavior: instantRuns() ? 'instant' : 'smooth' });
       });
     };

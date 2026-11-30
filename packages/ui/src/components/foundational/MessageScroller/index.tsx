@@ -40,6 +40,8 @@ import { IconButton } from '../IconButton';
  *   See the viewport.
  * - The viewport hides while its opening scroll is pending only on a client
  *   render, never in server HTML. See the viewport.
+ * - While the button shows, the rows fade out over the band it floats in
+ *   (2026-11-29). The registry's `scroll-fade-b` was a fade too, always on.
  */
 
 const subscribeNever = () => () => {};
@@ -112,6 +114,18 @@ function MessageScrollerViewport({ className, ...props }: MessageScrollerViewpor
         // script can apply the scroll, so a page read before or without
         // hydration showed an empty thread (docs/failure-log.md, 2026-11-16).
         clientRender && 'data-[pending-scroll]:invisible',
+        // While "Scroll to latest" shows, the rows fade out over the band it
+        // floats in, so it never sits on a legible line (owner, 2026-11-29).
+        // The primitive marks the viewport `data-scrollable="end"` on the
+        // same condition as the button's `data-active`. A mask, as Combobox's
+        // list has: the rows go transparent onto the viewport's own ground,
+        // so there is no colour to pick (§4). The band is the button and
+        // --pad-panel either side of it. Off while the viewport has the
+        // keyboard: the mask would fade the bottom of its ring too. (A separate
+        // `focus-visible:mask-none` loses to this on source order.)
+        'data-[scrollable~=end]:not-focus-visible:mask-b-from-[calc(100%-var(--pad-panel)*2-var(--h-control-sm))]',
+        // A control Tab brings into view stops above the band, not in it.
+        'data-[scrollable~=end]:scroll-pb-[calc(var(--pad-panel)*2+var(--h-control-sm))]',
         // §4: a focusable scroll container draws its ring inside itself.
         'outline-none focus-visible:outline-solid focus-visible:outline-ring',
         'focus-visible:outline-[length:var(--ring-width)] focus-visible:outline-offset-[-2px]',
