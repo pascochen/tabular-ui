@@ -75,6 +75,22 @@ function MessageScroller({ className, ...props }: MessageScrollerProps) {
       className={cn(
         // bg-inherit carries the parent's ground down to the viewport.
         'group/message-scroller relative flex size-full min-h-0 flex-col overflow-hidden bg-inherit',
+        // While "Scroll to latest" shows, the rows fade out over the band it
+        // floats in, so it never sits on a legible line (owner, 2026-11-29).
+        // The primitive marks the frame `data-scrollable="end"` on the same
+        // condition as the button's `data-active`. The fade is a strip of the
+        // frame's own ground, masked from opaque at the edge to clear: no
+        // colour to pick (§4, "Scroll cue"), and above the rows, below the
+        // button. Not a mask on the viewport, as Combobox's list has: masking
+        // the viewport composites the transcript, and on Linux and Windows
+        // every line in it fell back to grayscale anti-aliasing while the
+        // button showed (2026-11-30). The band is the button and --pad-panel
+        // either side of it. Gone while the viewport has the keyboard, so it
+        // never covers the bottom of the viewport's ring.
+        'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:hidden after:bg-inherit',
+        'after:h-[calc(var(--pad-panel)*2+var(--h-control-sm))] after:mask-t-from-0%',
+        'data-[scrollable~=end]:after:block',
+        'has-[[data-message-scroller-viewport]:focus-visible]:after:hidden',
         className,
       )}
       {...props}
@@ -114,17 +130,8 @@ function MessageScrollerViewport({ className, ...props }: MessageScrollerViewpor
         // script can apply the scroll, so a page read before or without
         // hydration showed an empty thread (docs/failure-log.md, 2026-11-16).
         clientRender && 'data-[pending-scroll]:invisible',
-        // While "Scroll to latest" shows, the rows fade out over the band it
-        // floats in, so it never sits on a legible line (owner, 2026-11-29).
-        // The primitive marks the viewport `data-scrollable="end"` on the
-        // same condition as the button's `data-active`. A mask, as Combobox's
-        // list has: the rows go transparent onto the viewport's own ground,
-        // so there is no colour to pick (§4). The band is the button and
-        // --pad-panel either side of it. Off while the viewport has the
-        // keyboard: the mask would fade the bottom of its ring too. (A separate
-        // `focus-visible:mask-none` loses to this on source order.)
-        'data-[scrollable~=end]:not-focus-visible:mask-b-from-[calc(100%-var(--pad-panel)*2-var(--h-control-sm))]',
-        // A control Tab brings into view stops above the band, not in it.
+        // A control Tab brings into view stops above the band the frame fades
+        // while "Scroll to latest" shows, not in it.
         'data-[scrollable~=end]:scroll-pb-[calc(var(--pad-panel)*2+var(--h-control-sm))]',
         // §4: a focusable scroll container draws its ring inside itself.
         'outline-none focus-visible:outline-solid focus-visible:outline-ring',
@@ -229,7 +236,8 @@ function MessageScrollerButton({
           className={cn(
             // Centred, --pad-panel from the frame's edge. The raised ground
             // keeps it legible over the rows it floats on (§4 elevation).
-            'absolute left-1/2 -translate-x-1/2 border-border-strong bg-surface-raised',
+            // z-10: above the frame's fade, which paints after its children.
+            'absolute left-1/2 z-10 -translate-x-1/2 border-border-strong bg-surface-raised',
             'data-[direction=end]:bottom-[var(--pad-panel)] data-[direction=start]:top-[var(--pad-panel)]',
             'data-[direction=start]:[&_svg]:rotate-180',
             'transition-[translate,scale,opacity] duration-200 motion-reduce:transition-none',
