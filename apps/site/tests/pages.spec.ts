@@ -209,6 +209,11 @@ test.describe('component pages', () => {
     for (const label of ['Post entry', 'Edit entry', 'Don’t post']) {
       await expect(before.locator('button', { hasText: label })).toBeVisible();
     }
+    // What posting changes, said while it waits (owner, 2026-11-29). The posted plate has none.
+    await expect(before.locator('[data-slot="proposal-entry"] dl').first()).toHaveText(
+      'What changesPost entry adds this entry to the ledger, in period 2026-10.',
+    );
+    await expect(after.locator(':scope > div > div').first().locator('dl')).toHaveCount(0);
     // Its first cell is what it shows. The before state sits invisibly beside it, to hold
     // the plate's height while Play runs (tests/playback.spec.ts).
     await expect(after.locator(':scope > div > div').first().locator('button')).toHaveCount(0);

@@ -257,7 +257,7 @@ test.describe('the Agent block card', () => {
     await block(page).getByLabel('Memo').fill('Reverse the duplicate MFL invoice');
     await block(page).getByRole('button', { name: 'Done' }).click();
     await expect(block(page).getByText('Reverse the duplicate MFL invoice')).toBeVisible();
-    await expect(block(page).getByText('period 2026-11')).toBeVisible();
+    await expect(block(page).getByText(/, period 2026-11$/)).toBeVisible();
     await expect(block(page).getByText('AI · Awaiting review')).toBeVisible();
     await expect(block(page).getByRole('button', { name: 'Edit entry' })).toBeFocused();
   });
@@ -314,7 +314,7 @@ test.describe('the Agent block card', () => {
     await block(page).getByRole('button', { name: 'Cancel' }).click();
     await expect(block(page).getByRole('button', { name: 'Edit entry' })).toBeFocused();
     await expect(block(page).getByText('Reverse the duplicate payment')).toBeVisible();
-    await expect(block(page).getByText('period 2026-10')).toBeVisible();
+    await expect(block(page).getByText(/, period 2026-10$/)).toBeVisible();
     // Opened again, the form starts clean.
     await block(page).getByRole('button', { name: 'Edit entry' }).click();
     await expect(block(page).getByLabel('Memo')).not.toHaveAttribute('aria-invalid', 'true');

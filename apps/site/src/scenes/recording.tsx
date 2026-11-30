@@ -7,7 +7,7 @@ import { useRun } from '../lib/run';
 import { LiveRegion } from '../playback';
 import { useProposal } from '../proposal-entry';
 import { NameTag, Nudge, SceneLayout, sceneInset } from '../scene';
-import { oneQuestionReply } from './script';
+import { oneQuestionPlaceholder, oneQuestionReply } from './script';
 
 /**
  * Recording (docs/explorations/five-moments-demo/build-brief.md §3.5; bricks.md
@@ -137,10 +137,7 @@ export function RecordingScene() {
       </div>
       <ChatThread turns={turns} busy={posting.running} />
       <div className={`${sceneInset} pb-[var(--pad-page-y)]`}>
-        <ChatComposer
-          onSend={(text) => setOffScript((list) => [...list, text])}
-          placeholder={`Ask about ${kasane.company.name}’s books…`}
-        />
+        <ChatComposer onSend={(text) => setOffScript((list) => [...list, text])} placeholder={oneQuestionPlaceholder} />
       </div>
       <LiveRegion message={message} />
     </SceneLayout>

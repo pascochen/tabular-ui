@@ -167,6 +167,18 @@ export function useProposal({
                   </>
                 ) : null}
               </p>
+              {/* What posting changes, as Confirmation says it for the recovery email
+                  (owner, 2026-11-29, from the heuristic critique): Post entry writes to
+                  the ledger in one click, so the proposal says so while it waits. Its
+                  period follows an edit and Waiting's Reopen choice. */}
+              {outcome === 'waiting' ? (
+                <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-[var(--gap-group)]">
+                  <dt className="text-text-secondary">What changes</dt>
+                  <dd className="min-w-0 text-text-body">
+                    Post entry adds this entry to the ledger, in period {entry.period}.
+                  </dd>
+                </dl>
+              ) : null}
             </>
           )}
           {/* As every decision in the library (Dialog's footer, AgentPlan, Confirmation):
