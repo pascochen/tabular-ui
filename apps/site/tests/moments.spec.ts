@@ -461,7 +461,10 @@ test.describe('the nudge dot', () => {
           gutter: parseFloat(getComputedStyle(content).paddingLeft),
           clear: item.left - box.right,
           level: box.top + box.height / 2 - level,
-          inView: box.top >= v.top && box.bottom <= v.bottom,
+          // Clear of the band "Scroll to latest" fades, which MessageScroller gives as its scroll-padding.
+          inView:
+            box.top >= v.top &&
+            box.bottom <= v.bottom - (parseFloat(getComputedStyle(viewport).scrollPaddingBottom) || 0),
         };
       }, align);
       expect(f.viewport).toBe(true);
@@ -482,9 +485,11 @@ test.describe('the nudge dot', () => {
     await expect
       .poll(() =>
         reasoning.evaluate((el) => {
-          const v = el.closest('[data-message-scroller-viewport]')!.getBoundingClientRect();
+          const viewport = el.closest('[data-message-scroller-viewport]')!;
+          const v = viewport.getBoundingClientRect();
           const b = el.getBoundingClientRect();
-          return b.top >= v.top && b.bottom <= v.bottom;
+          const band = parseFloat(getComputedStyle(viewport).scrollPaddingBottom) || 0;
+          return b.top >= v.top && b.bottom <= v.bottom - band;
         }),
       )
       .toBe(true);
