@@ -1,5 +1,6 @@
 import { buttonVariants } from 'tabular-ui';
 
+import { DemoAction } from './components/demo-action';
 import { MomentsAction } from './components/moments-action';
 import { Rail, Section } from './components/layout';
 import { componentGrid, pages } from './content';
@@ -31,7 +32,8 @@ export function HeroSection() {
             Components that show how the agent reasoned, what it proposes and what a person approved.
           </p>
           <div className="flex flex-wrap gap-[var(--gap-inline)]">
-            <MomentsAction label="See the five moments" />
+            {/* To the conversational agent demo since 2026-12-16 (owner). The closing band still leads to /moments. */}
+            <DemoAction label="Try the demo" />
             {pages.components.live ? (
               <a href={componentGrid} className={buttonVariants({ size: 'lg', variant: 'outline' })}>
                 Browse components

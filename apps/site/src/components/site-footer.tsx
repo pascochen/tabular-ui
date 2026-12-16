@@ -36,6 +36,8 @@ const columns: { title: string; links: FooterLink[] }[] = [
       // The five moments, on this site, since the Kasane demo was retired (2026-11-29). It was
       // "Demo ↗", to the Kasane demo in a new tab.
       { href: pages.moments.href, label: pages.moments.label },
+      // The conversational agent demo, in a new tab (owner, 2026-12-16).
+      { href: external.demo.href, label: external.demo.label, external: true },
       { href: external.storybook.href, label: external.storybook.label, external: true },
     ],
   },
