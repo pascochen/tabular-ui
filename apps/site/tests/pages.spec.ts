@@ -546,29 +546,45 @@ test.describe('the wordmark', () => {
 test.describe('the five moments', () => {
   // build-brief.md §7, "Retiring apps/demo" (owner, 2026-11-28): the demo's actions
   // lead to /moments, on this site, in the same tab. Nothing links to the old demo.
-  test('the hero, the closing band and the footer lead to /moments in the same tab, and the nav has none', async ({
+  test('the closing band and the footer lead to /moments in the same tab, and the nav has none', async ({
     page,
     request,
   }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
     await expect(page.getByRole('navigation', { name: 'Main' })).not.toContainText('Moments');
-    for (const section of ['hero-title', 'closing-title']) {
-      const action = page
-        .locator(`section[aria-labelledby="${section}"]`)
-        .getByRole('link', { name: 'See the five moments', exact: true });
-      await expect(action).toHaveAttribute('href', '/moments');
-      await expect(action).not.toHaveAttribute('target', /.*/);
-    }
+    const action = page
+      .locator('section[aria-labelledby="closing-title"]')
+      .getByRole('link', { name: 'See the five moments', exact: true });
+    await expect(action).toHaveAttribute('href', '/moments');
+    await expect(action).not.toHaveAttribute('target', /.*/);
     const footer = page
       .getByRole('contentinfo')
       .getByRole('list', { name: 'Live' })
       .getByRole('link', { name: 'Moments' });
     await expect(footer).toHaveAttribute('href', '/moments');
     await expect(footer).not.toHaveAttribute('target', /.*/);
-    await expect(page.getByRole('link', { name: /demo/i })).toHaveCount(0);
     for (const route of routes)
       expect(await (await request.get(route)).text(), route).not.toContain('demo.tabularui.com');
+  });
+
+  // The conversational agent demo (owner, 2026-12-16): the hero's primary action and the
+  // footer's Live column open it in a new tab, with the ↗ every external link carries.
+  test('the hero and the footer open the conversational agent demo in a new tab', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-hydrated', 'true');
+    const hero = page
+      .locator('section[aria-labelledby="hero-title"]')
+      .getByRole('link', { name: 'Try the demo (opens in a new tab)', exact: true });
+    const footer = page
+      .getByRole('contentinfo')
+      .getByRole('list', { name: 'Live' })
+      .getByRole('link', { name: 'Demo (opens in a new tab)', exact: true });
+    for (const link of [hero, footer]) {
+      await expect(link).toHaveAttribute('href', 'https://conversationalagent.app/');
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noreferrer');
+    }
   });
 
   // Links already shared still land (brick 42): demo.tabularui.com points at this project since
@@ -807,7 +823,7 @@ test.describe('the footer', () => {
     const column = (name: string) => footer.getByRole('list', { name });
     await expect(column('Guide').getByRole('listitem')).toHaveText(['Components', 'Vocabulary', 'Get started']);
     await expect(column('Foundations').getByRole('listitem')).toHaveText(['Color', 'Typography', 'Density', 'Motion']);
-    await expect(column('Live').getByRole('listitem')).toHaveText(['Moments', /^Storybook/]);
+    await expect(column('Live').getByRole('listitem')).toHaveText(['Moments', /^Demo/, /^Storybook/]);
     await expect(column('About').getByRole('listitem')).toHaveText([/^LinkedIn/, /^MIT license/, /^GitHub/]);
     const about = column('About');
     for (const [name, href] of [

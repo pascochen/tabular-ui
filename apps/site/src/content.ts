@@ -54,6 +54,8 @@ export function componentPage(name: string): string {
 
 export const external = {
   storybook: { href: 'https://storybook.tabularui.com', label: 'Storybook' },
+  // The conversational agent demo, from the hero and the footer's Live column (owner, 2026-12-16).
+  demo: { href: 'https://conversationalagent.app/', label: 'Demo' },
   github: { href: 'https://github.com/pascochen/tabular-ui', label: 'GitHub' },
   // The Figma library on Figma Community, in the nav since 2026-11-18 (owner).
   figma: { href: 'https://www.figma.com/community/file/1705066085945415032', label: 'Figma' },
